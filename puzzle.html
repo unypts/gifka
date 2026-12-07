@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE FOUR ROOMS</title>
+  <!-- Google Fonts for vintage handwritten notes, serif titles, and typewritten clues -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #0b0908;
+      --dark-brown: #1c1612;
+      --mid-brown: #2e241d;
+      --olive: #2d3528;
+      --burgundy: #4a151b;
+      --mustard: #b5892e;
+      --mustard-dim: #7c5c1c;
+      --cream: #dfd3b9;
+      --cream-dark: #b6a687;
+      --ink: #1e1712;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-black);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow: hidden;
+    }
+
+    /* Subtle vintage film grain and vignette overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 890;
+      background: radial-gradient(circle at center, transparent 48%, rgba(6, 5, 4, 0.85) 100%);
+    }
+
+    /* App Layout */
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-black);
+    }
+
+    /* Top HUD */
+    #top-hud {
+      height: 52px;
+      background: linear-gradient(180deg, #15100d 0%, #1c1612 100%);
+      border-bottom: 1px solid #3a2e25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .room-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      color: var(--mustard);
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .hud-btn {
+      background: #241c17;
+      border: 1px solid #4a3b30;
+      color: var(--cream);
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      padding: 6px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-btn:hover {
+      background: #332720;
+      border-color: var(--mustard);
+      color: #fff;
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="range"].vintage-slider {
+      -webkit-appearance: none;
+      width: 68px;
+      height: 4px;
+      background: #3a2e25;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"].vintage-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mustard);
+      border: 1px solid var(--cream);
+      cursor: pointer;
+    }
+
+    /* Main Room Stage */
+    #stage-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d0a08;
+    }
+
+    #room-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1280px;
+      max-height: 760px;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      border: 1px solid #2b221b;
+      overflow: hidden;
+      transition: opacity 0.7s ease, filter 0.7s ease;
+    }
+
+    #room-viewport.transitioning {
+      opacity: 0;
+      filter: brightness(0.2);
+    }
+
+    #room-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Interactive Hotspots in SVG */
+    .hotspot {
+      cursor: pointer;
+      transition: filter 0.25s ease;
+    }
+
+    .hotspot:hover {
+      filter: brightness(1.18) drop-shadow(0 0 6px rgba(181, 137, 46, 0.35));
+    }
+
+    /* Atmospheric SVG Animations */
+    @keyframes candleFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.92; }
+      25% { transform: scale(1.06, 0.95) rotate(1.5deg); opacity: 1; }
+      50% { transform: scale(0.95, 1.05) rotate(-1.5deg); opacity: 0.84; }
+      75% { transform: scale(1.03, 0.98) rotate(1deg); opacity: 0.96; }
+    }
+
+    @keyframes curtainSway {
+      0%, 100% { transform: skewX(0deg); }
+      50% { transform: skewX(1.4deg); }
+    }
+
+    @keyframes pendulumSwing {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .anim-candle {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: candleFlicker 2.6s infinite ease-in-out;
+    }
+
+    .anim-curtain {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: curtainSway 7s infinite ease-in-out;
+    }
+
+    .anim-pendulum {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: pendulumSwing 2.2s infinite ease-in-out;
+    }
+
+    /* Subtitle / Narrative Toast Banner */
+    #narrative-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 760px);
+      background: rgba(18, 14, 11, 0.92);
+      border: 1px solid #4a3b30;
+      border-left: 3px solid var(--mustard);
+      padding: 10px 16px;
+      border-radius: 3px;
+      font-size: 1.08rem;
+      line-height: 1.35;
+      color: var(--cream);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #narrative-bar.visible {
+      opacity: 1;
+    }
+
+    /* Persistent Inventory Dock */
+    #inventory-dock {
+      height: 84px;
+      background: linear-gradient(0deg, #120e0b 0%, #1d1712 100%);
+      border-top: 1px solid #3c2f25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 12px;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    #inventory-slots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: calc(100vw - 130px);
+      padding: 4px;
+    }
+
+    .inv-slot {
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      background: #14100d;
+      border: 1px solid #3b2f26;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.75);
+    }
+
+    .inv-slot:hover {
+      border-color: #7d6449;
+      background: #1d1712;
+    }
+
+    .inv-slot.selected {
+      border: 2px solid var(--mustard);
+      background: #292018;
+      box-shadow: 0 0 12px rgba(181, 137, 46, 0.45), inset 0 0 8px rgba(181, 137, 46, 0.2);
+    }
+
+    .inv-slot svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .inv-slot-label {
+      font-size: 0.62rem;
+      color: var(--cream-dark);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 56px;
+      margin-top: 2px;
+    }
+
+    .inv-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inv-action-btn {
+      background: #261d17;
+      border: 1px solid #4d3d31;
+      color: var(--cream);
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      padding: 5px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .inv-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .inv-action-btn:not(:disabled):hover {
+      border-color: var(--mustard);
+      color: #fff;
+    }
+
+    /* Inspection / Puzzle Modal */
+    #inspect-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 5, 0.86);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+    }
+
+    #inspect-modal.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-card {
+      width: min(95vw, 560px);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #1c1612;
+      border: 1px solid #594637;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.95), inset 0 0 30px rgba(0,0,0,0.6);
+      border-radius: 4px;
+      padding: 20px;
+      position: relative;
+      color: var(--cream);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3a2d24;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      color: var(--mustard);
+      letter-spacing: 0.1em;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: #2b211a;
+      border: 1px solid #524033;
+      color: var(--cream);
+      width: 30px;
+      height: 30px;
+      border-radius: 3px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      border-color: var(--mustard);
+      background: #3b2d23;
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-desc {
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: var(--cream);
+      text-align: center;
+      margin: 0;
+    }
+
+    .puzzle-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .puzzle-btn {
+      background: #2b211a;
+      border: 1px solid #5c4838;
+      color: var(--cream);
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .puzzle-btn:hover {
+      background: #3d2e24;
+      border-color: var(--mustard);
+    }
+
+    .puzzle-btn.primary {
+      background: #3d2c18;
+      border-color: var(--mustard);
+      color: #f4e6c8;
+    }
+
+    .puzzle-btn.primary:hover {
+      background: #523b20;
+    }
+
+    .dial-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #130f0c;
+      border: 1px solid #4a3b30;
+      padding: 8px 12px;
+      border-radius: 4px;
+      min-width: 68px;
+    }
+
+    .dial-val {
+      font-family: 'Special Elite', monospace;
+      font-size: 1.35rem;
+      color: var(--mustard);
+      margin: 6px 0;
+    }
+
+    /* Title Screen Overlay */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, #231a14 0%, #0b0908 82%);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.9s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-emblem {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+
+    .intro-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      letter-spacing: 0.22em;
+      color: var(--cream);
+      margin: 0 0 10px 0;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+    }
+
+    .intro-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      color: var(--mustard);
+      letter-spacing: 0.08em;
+      margin: 0 0 36px 0;
+    }
+
+    .intro-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(260px, 80vw);
+    }
+
+    .intro-btn {
+      background: rgba(28, 22, 18, 0.9);
+      border: 1px solid #594637;
+      color: var(--cream);
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      padding: 13px 20px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .intro-btn:hover {
+      border-color: var(--mustard);
+      background: #2d231c;
+      box-shadow: 0 0 18px rgba(181, 137, 46, 0.25);
+    }
+
+    /* Aged Handwritten Note Interlude Overlay */
+    #note-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 6, 5, 0.92);
+      z-index: 450;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #note-overlay.open {
+      display: flex;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .aged-paper {
+      width: min(92vw, 520px);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: radial-gradient(ellipse at center, #dfd3b9 0%, #c6b491 75%, #9e8a66 100%);
+      color: #1f1711;
+      padding: 34px 30px;
+      border-radius: 2px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), inset 0 0 45px rgba(72, 52, 29, 0.45);
+      position: relative;
+      border: 1px solid #7d6747;
+      cursor: pointer;
+    }
+
+    .aged-paper::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(58, 42, 24, 0.25);
+      pointer-events: none;
+    }
+
+    .note-roman {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      color: #5c4328;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .handwritten-text {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.45rem, 3vw, 1.75rem);
+      line-height: 1.48;
+      color: #1e1610;
+      margin: 0 0 22px 0;
+      white-space: pre-line;
+    }
+
+    .note-continue-hint {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #5e4429;
+      text-align: center;
+      animation: subtlePulse 2.4s infinite ease-in-out;
+    }
+
+    /* Final Letter & Ending Screen */
+    #letter-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 5, 4, 0.94);
+      z-index: 480;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #letter-modal.open {
+      display: flex;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .final-letter-paper {
+      width: min(94vw, 600px);
+      max-height: 76vh;
+      overflow-y: auto;
+      background: radial-gradient(ellipse at center, #e6dcc6 0%, #cbb996 78%, #a6916b 100%);
+      color: #1c140e;
+      padding: 36px 34px;
+      border-radius: 3px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.98), inset 0 0 50px rgba(66, 46, 24, 0.42);
+      border: 1px solid #806948;
+      position: relative;
+    }
+
+    .final-letter-date {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      text-align: right;
+      color: #4a3723;
+      margin-bottom: 10px;
+    }
+
+    .final-letter-salutation {
+      font-family: 'Caveat', cursive;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .final-letter-body {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.4rem, 2.8vw, 1.68rem);
+      line-height: 1.52;
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .final-letter-sign {
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-align: right;
+      margin-top: 12px;
+    }
+
+    #ending-banner {
+      margin-top: 18px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      pointer-events: none;
+    }
+
+    #ending-banner.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .ending-quote {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.15rem, 2.8vw, 1.55rem);
+      letter-spacing: 0.18em;
+      color: var(--mustard);
+      margin-bottom: 14px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+    }
+
+    /* Hint Box */
+    #hint-toast {
+      position: fixed;
+      top: 62px;
+      right: 14px;
+      width: min(90vw, 340px);
+      background: #1e1712;
+      border: 1px solid var(--mustard);
+      padding: 12px 14px;
+      border-radius: 3px;
+      font-size: 0.98rem;
+      color: var(--cream);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.9);
+      z-index: 350;
+      display: none;
+    }
+
+    #hint-toast.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      #top-hud {
+        padding: 0 8px;
+      }
+      .room-badge {
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+      }
+      .hud-btn {
+        padding: 5px 8px;
+        font-size: 0.68rem;
+      }
+      input[type="range"].vintage-slider {
+        width: 46px;
+      }
+      .inv-slot {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+      }
+      .aged-paper, .final-letter-paper {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay"></div>
+  <div class="vignette-overlay"></div>
+
+  <!-- ===================================================================== -->
+  <!-- INTRO SCREEN                                                          -->
+  <!-- ===================================================================== -->
+  <div id="intro-screen">
+    <svg class="intro-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="54" stroke="#b5892e" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="60" cy="60" r="44" stroke="#594637" stroke-width="1"/>
+      <!-- Surreal Eye & Keyhole Emblem -->
+      <path d="M22 60C34 40 86 40 98 60C86 80 34 80 22 60Z" fill="#1c1612" stroke="#dfd3b9" stroke-width="1.8"/>
+      <circle cx="60" cy="60" r="13" fill="#4a151b" stroke="#b5892e" stroke-width="1.5"/>
+      <path d="M60 53C57.2 53 55 55.2 55 58C55 59.9 56.1 61.5 57.7 62.3L56 70H64L62.3 62.3C63.9 61.5 65 59.9 65 58C65 55.2 62.8 53 60 53Z" fill="#0b0908"/>
+    </svg>
+    <h1 class="intro-title">THE FOUR ROOMS</h1>
+    <p class="intro-subtitle">"Some doors should never have been opened."</p>
+    <div class="intro-buttons">
+      <button class="intro-btn" id="btn-new-game">ENTER THE MANSION</button>
+      <button class="intro-btn" id="btn-continue-game" style="display:none;">CONTINUE JOURNEY</button>
+      <button class="intro-btn" id="btn-intro-audio">SOUND: OFF</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN GAME INTERFACE                                                   -->
+  <!-- ===================================================================== -->
+  <div id="app">
+    <header id="top-hud">
+      <div class="hud-left">
+        <span class="room-badge" id="hud-room-title">I. THE ENTRANCE HALL</span>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-hint" title="Request a cryptic clue">HINT</button>
+        <div class="volume-wrap">
+          <button class="hud-btn" id="btn-audio-toggle">AUDIO: OFF</button>
+          <input type="range" id="volume-slider" class="vintage-slider" min="0" max="1" step="0.05" value="0.45" title="Music Volume" />
+        </div>
+      </div>
+    </header>
+
+    <main id="stage-container">
+      <div id="room-viewport">
+        <svg id="room-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="narrative-bar"></div>
+    </main>
+
+    <footer id="inventory-dock">
+      <div id="inventory-slots" aria-label="Inventory"></div>
+      <div class="inv-actions">
+        <button class="inv-action-btn" id="btn-inspect-item" disabled>EXAMINE</button>
+        <button class="inv-action-btn" id="btn-deselect-item" disabled>PUT AWAY</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hint Toast -->
+  <div id="hint-toast"></div>
+
+  <!-- Zoom Inspection & Puzzle Modal -->
+  <div id="inspect-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">INSPECT</h2>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Handwritten Note Interlude Between Rooms -->
+  <div id="note-overlay">
+    <div class="aged-paper" id="note-paper-card">
+      <div class="note-roman" id="note-roman">FRAGMENT I</div>
+      <p class="handwritten-text" id="note-text"></p>
+      <div class="note-continue-hint">[ Click the page to step deeper ]</div>
+    </div>
+  </div>
+
+  <!-- Final Room Letter & Ending -->
+  <div id="letter-modal">
+    <div class="final-letter-paper" id="final-letter-paper">
+      <div class="final-letter-date" id="letter-date"></div>
+      <div class="final-letter-salutation" id="letter-salutation"></div>
+      <div class="final-letter-body" id="letter-body"></div>
+      <div class="final-letter-sign" id="letter-sign"></div>
+    </div>
+    <div id="ending-banner">
+      <div class="ending-quote">You have found what was hidden.</div>
+      <button class="intro-btn" id="btn-restart-game">BEGIN ANEW</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * EDITABLE FINAL LETTER CONFIGURATION
+     * Replace the text below with your own personal message.
+     * =========================================================================
+     */
+    const CUSTOM_LETTER_CONFIG = {
+      date: "Autumn, 1924 — The Quiet Room",
+      salutation: "My Dearest,",
+      paragraphs: [
+        "Apres vor ancar ara taxands ara qaxcrs sers utem qez",
+        "Patkeracnum em vonc eir qo psti materov ancnum taxands, ser es e ara utem rojd arevs, taxands, gandzs, siruns, es qez enqan shat em sirum bebya",
+        "Du im kyanqi amenakarevor bann es es qo hamar gjvum em, apres vor kas im kyanqum taxand"
+      ],
+      signature: "Forever yours,\nE."
+    };
+
+    /**
+     * =========================================================================
+     * HANDWRITTEN NOTES BETWEEN LEVELS (I - IV)
+     * =========================================================================
+     */
+    const LEVEL_NOTES = {
+      1: {
+        roman: "FRAGMENT I — FOUND IN THE HALLWAY PASSAGE",
+        text: "The clocks in this house do not measure time.\nThey measure how long I waited for your footsteps to return.\n\nYou always noticed what others overlooked in the glass.\nKeep looking deeper—the study holds what my hands could no longer bear to write."
+      },
+      2: {
+        roman: "FRAGMENT II — SEALED BEHIND THE IRON SAFE",
+        text: "Every book on those shelves was chosen for you, though I scrambled their spines when the silence grew too heavy.\n\nDU TAAND ES PUSPIK\nListen closely in the crimson room. Even broken things still remember."
+      },
+      3: {
+        roman: "FRAGMENT III — BENEATH THE CRIMSON ASHES",
+        text: "You remembered the melody.\nEven shattered in the mirror, our reflection did not fade.\n\nOne stairway remains—up where the dust settles over everything we were.\nBring what you have gathered from every room. The attic remembers all of it."
+      },
+      4: {
+        roman: "FRAGMENT IV — UNLOCKED AT THE THRESHOLD",
+        text: "All four locks have yielded.\nThe mechanisms have stopped turning, and the house is finally quiet.\n\nStep inside the last room. There is one thing left on the desk, waiting only for you to read it with ur pupsik eyes"
+      }
+    };
+
+    /**
+     * =========================================================================
+     * ITEM DEFINITIONS & COMBINATION RECIPES
+     * =========================================================================
+     */
+    const ITEMS = {
+      brass_key: {
+        id: "brass_key",
+        name: "Brass Key",
+        desc: "A small tarnished brass key found inside the heavy wool coat pocket.",
+        icon: `<svg viewBox="0 0 40 40"><circle cx="13" cy="14" r="6" fill="none" stroke="#b5892e" stroke-width="2.5"/><path d="M18 17L32 31M27 26L31 22M30 29L34 25" stroke="#b5892e" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      torn_scrap: {
+        id: "torn_scrap",
+        name: "Clock Scrap",
+        desc: "A yellowed scrap of paper showing clock hands pointing to III (3) and IX (9) — 03:45.",
+        icon: `<svg viewBox="0 0 40 40"><path d="M8 7L31 9L33 32L10 30Z" fill="#dfd3b9" stroke="#5c4632" stroke-width="1.5"/><circle cx="20" cy="20" r="7" fill="none" stroke="#1e1712" stroke-width="1.3"/><path d="M20 20L24 20M20 20L15 20" stroke="#4a151b" stroke-width="1.6"/></svg>`
+      },
+      damp_cloth: {
+        id: "damp_cloth",
+        name: "Damp Cloth",
+        desc: "A folded linen rag smelling faintly of vinegar and rain. Useful for wiping away grime.",
+        icon: `<svg viewBox="0 0 40 40"><path d="M9 14C14 10 26 11 31 15L29 29C22 26 14 30 9 27Z" fill="#9ea396" stroke="#2d3528" stroke-width="1.8"/></svg>`
+      },
+      wooden_gear: {
+        id: "wooden_gear",
+        name: "Wooden Gear",
+        desc: "A hand-carved walnut cogwheel missing from a clockwork mechanism.",
+        icon: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#5e4128" stroke="#b5892e" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#0b0908"/><path d="M20 7V11M20 29V33M7 20H11M29 20H33M11 11L14 14M26 26L29 29M29 11L26 14M14 26L11 29" stroke="#b5892e" stroke-width="2.5"/></svg>`
+      },
+      typewriter_key: {
+        id: "typewriter_key",
+        name: "Key 'E'",
+        desc: "A detached round brass typewriter key stamped with the letter 'E'.",
+        icon: `<svg viewBox="0 0 40 40"><circle cx="20" cy="18" r="9" fill="#dfd3b9" stroke="#b5892e" stroke-width="2"/><text x="20" y="22" text-anchor="middle" font-family="serif" font-size="12" font-weight="bold" fill="#1c1612">E</text><path d="M20 27V35" stroke="#8a7965" stroke-width="2.5"/></svg>`
+      },
+      cipher_telegram: {
+        id: "cipher_telegram",
+        name: "Telegram",
+        desc: "A coded strip reading: 'H P E H U' with a handwritten note: 'Shift back 3 letters (D → A)'.",
+        icon: `<svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="16" rx="1" fill="#dfd3b9" stroke="#4a3b30" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#4a151b">HPEHU</text></svg>`
+      },
+      safe_key: {
+        id: "safe_key",
+        name: "Iron Key",
+        desc: "A heavy forged key ejected from the typewriter carriage, tagged with 'IV'.",
+        icon: `<svg viewBox="0 0 40 40"><rect x="9" y="10" width="9" height="9" fill="none" stroke="#dfd3b9" stroke-width="2"/><path d="M18 15H33V21M28 15V20" stroke="#dfd3b9" stroke-width="2.2"/></svg>`
+      },
+      punched_card: {
+        id: "punched_card",
+        name: "Safe Card",
+        desc: "A perforated card stamped with three numbers: 14 - 07 - 22.",
+        icon: `<svg viewBox="0 0 40 40"><rect x="8" y="9" width="24" height="22" fill="#c9b896" stroke="#3b2f26" stroke-width="1.5"/><text x="20" y="22" text-anchor="middle" font-family="monospace" font-size="7" fill="#1c1612">14-07-22</text></svg>`
+      },
+      brass_cylinder: {
+        id: "brass_cylinder",
+        name: "Music Cylinder",
+        desc: "A pinned brass cylinder from the study safe, meant for a music box.",
+        icon: `<svg viewBox="0 0 40 40"><rect x="10" y="14" width="20" height="12" rx="2" fill="#b5892e" stroke="#dfd3b9" stroke-width="1.5"/><circle cx="15" cy="18" r="1" fill="#1c1612"/><circle cx="20" cy="22" r="1" fill="#1c1612"/><circle cx="25" cy="17" r="1" fill="#1c1612"/></svg>`
+      },
+      mirror_shard: {
+        id: "mirror_shard",
+        name: "Mirror Shard",
+        desc: "A jagged triangular piece of silvered mirror glass.",
+        icon: `<svg viewBox="0 0 40 40"><polygon points="20,7 31,29 11,26" fill="#9fb0b3" stroke="#dfd3b9" stroke-width="1.6"/></svg>`
+      },
+      silver_matchbox: {
+        id: "silver_matchbox",
+        name: "Matchbox",
+        desc: "An engraved silver matchbox containing dry strike-anywhere matches.",
+        icon: `<svg viewBox="0 0 40 40"><rect x="10" y="11" width="20" height="18" rx="2" fill="#7d8487" stroke="#dfd3b9" stroke-width="1.5"/><path d="M16 17L24 23" stroke="#4a151b" stroke-width="2.5"/></svg>`
+      },
+      star_lens: {
+        id: "star_lens",
+        name: "Star Lens",
+        desc: "A deep cobalt-tinted optical lens etched with celestial crosshairs.",
+        icon: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#23374d" stroke="#b5892e" stroke-width="2.2"/><path d="M20 9V31M9 20H31" stroke="#dfd3b9" stroke-width="0.9" opacity="0.7"/></svg>`
+      },
+      crank_handle: {
+        id: "crank_handle",
+        name: "Iron Crank",
+        desc: "A heavy cast-iron crank handle found among the attic photographs.",
+        icon: `<svg viewBox="0 0 40 40"><path d="M12 28V16H26V10" fill="none" stroke="#b6a687" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="28" r="3.5" fill="#b5892e"/></svg>`
+      },
+      final_clock_hand: {
+        id: "final_clock_hand",
+        name: "Gilded Hand",
+        desc: "An ornate golden indicator hand belonging to the central attic astrolabe.",
+        icon: `<svg viewBox="0 0 40 40"><path d="M20 32L17 16L20 7L23 16Z" fill="#b5892e" stroke="#dfd3b9" stroke-width="1.2"/><circle cx="20" cy="27" r="3" fill="#4a151b"/></svg>`
+      }
+    };
+
+    /**
+     * =========================================================================
+     * AUDIO ENGINE (PROCEDURAL DARK AMBIENT + OPTIONAL ./song1.mp3 OVERRIDE)
+     * =========================================================================
+     */
+    class SoundSystem {
+      constructor() {
+        this.enabled = false;
+        this.volume = 0.45;
+        this.ctx = null;
+        this.masterGain = null;
+        this.customAudio = null;
+        this.usingCustomMp3 = false;
+        this.ambientTimer = null;
+        this.initialized = false;
+      }
+
+      async init() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        // Check if optional local song1.mp3 exists in project directory
+        try {
+          const resp = await fetch("./song1.mp3", { method: "HEAD" });
+          if (resp.ok) {
+            this.customAudio = new Audio("./song1.mp3");
+            this.customAudio.loop = true;
+            this.customAudio.volume = 0;
+            this.usingCustomMp3 = true;
+          }
+        } catch (e) {
+          this.usingCustomMp3 = false;
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          this.masterGain.connect(this.ctx.destination);
+        }
+      }
+
+      async toggle() {
+        if (!this.initialized) await this.init();
+        this.enabled = !this.enabled;
+        this.updateAudioState();
+        return this.enabled;
+      }
+
+      async enableOnInteraction() {
+        if (!this.initialized) await this.init();
+        if (!this.enabled) {
+          this.enabled = true;
+          this.updateAudioState();
+        }
+      }
+
+      setVolume(val) {
+        this.volume = Math.max(0, Math.min(1, parseFloat(val)));
+        if (this.enabled) {
+          if (this.usingCustomMp3 && this.customAudio) {
+            this.customAudio.volume = this.volume;
+          }
+          if (this.ctx && this.masterGain) {
+            this.masterGain.gain.setTargetAtTime(this.volume * 0.55, this.ctx.currentTime, 0.25);
+          }
+        }
+      }
+
+      updateAudioState() {
+        const btnIntro = document.getElementById("btn-intro-audio");
+        const btnHud = document.getElementById("btn-audio-toggle");
+        if (btnIntro) btnIntro.textContent = `SOUND: ${this.enabled ? "ON" : "OFF"}`;
+        if (btnHud) btnHud.textContent = `AUDIO: ${this.enabled ? "ON" : "OFF"}`;
+
+        if (this.enabled) {
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          if (this.usingCustomMp3 && this.customAudio) {
+            this.customAudio.volume = 0;
+            this.customAudio.play().catch(() => {});
+            this.fadeCustomAudio(this.volume);
+          } else {
+            if (this.ctx && this.masterGain) {
+              this.masterGain.gain.setTargetAtTime(this.volume * 0.55, this.ctx.currentTime, 0.8);
+            }
+            this.startProceduralAmbient();
+          }
+        } else {
+          if (this.usingCustomMp3 && this.customAudio) {
+            this.fadeCustomAudio(0, () => this.customAudio.pause());
+          }
+          if (this.ctx && this.masterGain) {
+            this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.4);
+          }
+          if (this.ambientTimer) {
+            clearInterval(this.ambientTimer);
+            this.ambientTimer = null;
+          }
+        }
+      }
+
+      fadeCustomAudio(targetVol, onDone) {
+        if (!this.customAudio) return;
+        const step = () => {
+          if (!this.customAudio) return;
+          const diff = targetVol - this.customAudio.volume;
+          if (Math.abs(diff) < 0.03) {
+            this.customAudio.volume = targetVol;
+            if (onDone) onDone();
+          } else {
+            this.customAudio.volume += diff * 0.18;
+            requestAnimationFrame(step);
+          }
+        };
+        requestAnimationFrame(step);
+      }
+
+      startProceduralAmbient() {
+        if (!this.ctx || this.ambientTimer) return;
+        // Play eerie sparse dark-piano & low cello drone notes periodically
+        const notes = [110.0, 130.81, 146.83, 164.81, 174.61, 220.0, 246.94, 261.63, 329.63];
+        const triggerAmbientPhrase = () => {
+          if (!this.enabled || !this.ctx || this.usingCustomMp3) return;
+          const now = this.ctx.currentTime;
+
+          // Low cello/room drone
+          const droneOsc = this.ctx.createOscillator();
+          const droneGain = this.ctx.createGain();
+          droneOsc.type = "triangle";
+          droneOsc.frequency.setValueAtTime(55, now); // Low A1
+          droneGain.gain.setValueAtTime(0.001, now);
+          droneGain.gain.linearRampToValueAtTime(0.09, now + 1.8);
+          droneGain.gain.exponentialRampToValueAtTime(0.001, now + 6.5);
+          droneOsc.connect(droneGain);
+          droneGain.connect(this.masterGain);
+          droneOsc.start(now);
+          droneOsc.stop(now + 6.6);
+
+          // Melancholic sparse piano tone
+          const freq = notes[Math.floor(Math.random() * notes.length)];
+          const osc = this.ctx.createOscillator();
+          const subOsc = this.ctx.createOscillator();
+          const noteGain = this.ctx.createGain();
+          osc.type = "sine";
+          subOsc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + 0.4);
+          subOsc.frequency.setValueAtTime(freq * 2, now + 0.4);
+
+          noteGain.gain.setValueAtTime(0.0001, now + 0.4);
+          noteGain.gain.linearRampToValueAtTime(0.14, now + 0.48);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + 4.8);
+
+          osc.connect(noteGain);
+          subOsc.connect(noteGain);
+          noteGain.connect(this.masterGain);
+
+          osc.start(now + 0.4);
+          subOsc.start(now + 0.4);
+          osc.stop(now + 5.0);
+          subOsc.stop(now + 5.0);
+        };
+
+        triggerAmbientPhrase();
+        this.ambientTimer = setInterval(triggerAmbientPhrase, 5400);
+      }
+
+      playSfx(type) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (type === "click") {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "pickup") {
+          [440, 587.33].forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.12, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.26);
+          });
+        } else if (type === "unlock") {
+          [220, 277.18, 329.63, 440].forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.15, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.55);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.58);
+          });
+        } else if (type === "chime") {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.45);
+        } else if (type === "paper") {
+          const bufferSize = this.ctx.sampleRate * 0.18;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1200;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+        }
+      }
+
+      playMelodyNotes(freqs) {
+        if (!this.ctx) return;
+        if (!this.enabled) {
+          this.enableOnInteraction();
+        }
+        const now = this.ctx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.42);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.42);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.42 + 0.55);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.42);
+          osc.stop(now + idx * 0.42 + 0.58);
+        });
+      }
+    }
+
+    const sound = new SoundSystem();
+
+    /**
+     * =========================================================================
+     * PERSISTENT GAME STATE
+     * =========================================================================
+     */
+    const DEFAULT_STATE = {
+      level: 1, // 1, 2, 3, 4, or 5 (Final Letter Room)
+      inventory: [],
+      selectedItem: null,
+      // Level 1 flags
+      l1_coatSearched: false,
+      l1_cabinetUnlocked: false,
+      l1_cabinetLooted: false,
+      l1_mirrorCleaned: false,
+      l1_paintingCornerPried: false,
+      l1_clockHour: 12,
+      l1_clockMin: 0,
+      l1_gearInserted: false,
+      l1_clockCode: [0, 0, 0],
+      l1_passageUnlocked: false,
+      // Level 2 flags
+      l2_booksOrder: ["SKULL", "MOON", "EYE", "KEY", "RAVEN"], // Target: ["MOON", "KEY", "RAVEN", "EYE", "SKULL"]
+      l2_booksSolved: false,
+      l2_keyAttached: false,
+      l2_typewriterTyped: "",
+      l2_typewriterSolved: false,
+      l2_deskUnlocked: false,
+      l2_safeDial: [0, 0, 0], // Target: [14, 7, 22]
+      l2_safeUnlocked: false,
+      // Level 3 flags
+      l3_shardFound: false,
+      l3_mirrorRepaired: false,
+      l3_cylinderInserted: false,
+      l3_phoneInput: "", // Target: "4132"
+      l3_phoneSolved: false,
+      l3_candlesLit: [], // Target order: ["BELL", "CROW", "HEART", "MOON"]
+      l3_ritualSolved: false,
+      // Level 4 flags
+      l4_photoBoxSearched: false,
+      l4_lensAttached: false,
+      l4_trunkOpened: false,
+      l4_handAttached: false,
+      l4_dials: {
+        time: "12:00",   // Target: "03:45" (from L1)
+        book: "I",       // Target: "IV" (from L2 Iron Key / Eye Book)
+        melody: "BELL",  // Target: "CROW" (from L3 Note #2 / Symbol)
+        star: "VI"       // Target: "XII" (from L4 Telescope North Star)
+      },
+      l4_mechanismSolved: false,
+      // Final Room
+      final_envelopeOpened: false
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    function saveState() {
+      try {
+        localStorage.setItem("the_four_rooms_save_v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("the_four_rooms_save_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Ignore malformed/out-of-range saves instead of letting an old or
+          // partial save strand the player outside the four-room progression.
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+          state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          state.level = Math.max(1, Math.min(5, Number.parseInt(state.level, 10) || 1));
+          if (!Array.isArray(state.inventory)) state.inventory = [];
+          if (!Array.isArray(state.l3_candlesLit)) state.l3_candlesLit = [];
+          if (!state.l4_dials || typeof state.l4_dials !== "object") {
+            state.l4_dials = JSON.parse(JSON.stringify(DEFAULT_STATE.l4_dials));
+          }
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function resetState() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+    }
+
+    /**
+     * =========================================================================
+     * INVENTORY & NARRATIVE HELPERS
+     * =========================================================================
+     */
+    let narrativeTimeout = null;
+    function showNarrative(text, duration = 4200) {
+      const bar = document.getElementById("narrative-bar");
+      bar.textContent = text;
+      bar.classList.add("visible");
+      if (narrativeTimeout) clearTimeout(narrativeTimeout);
+      narrativeTimeout = setTimeout(() => {
+        bar.classList.remove("visible");
+      }, duration);
+    }
+
+    function addItem(itemId) {
+      if (!state.inventory.includes(itemId)) {
+        state.inventory.push(itemId);
+        sound.playSfx("pickup");
+        saveState();
+        renderInventory();
+      }
+    }
+
+    function removeItem(itemId) {
+      state.inventory = state.inventory.filter(id => id !== itemId);
+      if (state.selectedItem === itemId) {
+        state.selectedItem = null;
+      }
+      saveState();
+      renderInventory();
+    }
+
+    function selectItem(itemId) {
+      sound.playSfx("click");
+      if (state.selectedItem === itemId) {
+        state.selectedItem = null;
+      } else {
+        state.selectedItem = itemId;
+        const item = ITEMS[itemId];
+        if (item) showNarrative(`Selected: ${item.name} — Click an object in the room or examine it.`);
+      }
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const container = document.getElementById("inventory-slots");
+      container.innerHTML = "";
+      state.inventory.forEach(itemId => {
+        const item = ITEMS[itemId];
+        if (!item) return;
+        const slot = document.createElement("div");
+        slot.className = "inv-slot" + (state.selectedItem === itemId ? " selected" : "");
+        slot.title = item.name;
+        slot.innerHTML = `${item.icon}<span class="inv-slot-label">${item.name}</span>`;
+        slot.addEventListener("click", () => selectItem(itemId));
+        container.appendChild(slot);
+      });
+
+      const btnInspect = document.getElementById("btn-inspect-item");
+      const btnDeselect = document.getElementById("btn-deselect-item");
+      const hasSel = Boolean(state.selectedItem && ITEMS[state.selectedItem]);
+      btnInspect.disabled = !hasSel;
+      btnDeselect.disabled = !hasSel;
+    }
+
+    /**
+     * =========================================================================
+     * MODAL SYSTEM
+     * =========================================================================
+     */
+    const modal = document.getElementById("inspect-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+
+    function openModal(title, renderFn) {
+      sound.playSfx("click");
+      modalTitle.textContent = title;
+      modalBody.innerHTML = "";
+      renderFn(modalBody);
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      const wasOpen = modal.classList.contains("open");
+      sound.playSfx("click");
+      modal.classList.remove("open");
+      // Rebuilding every room on every close can retrigger room setup side
+      // effects and replace hotspot handlers while another overlay is active.
+      if (wasOpen) renderRoom();
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    /**
+     * =========================================================================
+     * LEVEL TRANSITIONS & HANDWRITTEN NOTES
+     * =========================================================================
+     */
+    function completeLevel(completedLevelNum) {
+      // A room can advance only once, from its own exit after its puzzle is
+      // solved. This also prevents duplicate note overlays from rapid clicks.
+      if (state.level !== completedLevelNum || !LEVEL_NOTES[completedLevelNum]) return;
+      const overlay = document.getElementById("note-overlay");
+      if (overlay.classList.contains("open")) return;
+      sound.playSfx("unlock");
+      closeModal();
+      const note = LEVEL_NOTES[completedLevelNum];
+      document.getElementById("note-roman").textContent = note.roman;
+      document.getElementById("note-text").textContent = note.text;
+      sound.playSfx("paper");
+      overlay.classList.add("open");
+
+      const advanceHandler = () => {
+        overlay.removeEventListener("click", advanceHandler);
+        sound.playSfx("paper");
+        overlay.classList.remove("open");
+
+        const viewport = document.getElementById("room-viewport");
+        viewport.classList.add("transitioning");
+        setTimeout(() => {
+          state.level = completedLevelNum + 1;
+          state.selectedItem = null;
+          saveState();
+          renderInventory();
+          renderRoom();
+          viewport.classList.remove("transitioning");
+        }, 650);
+      };
+
+      overlay.addEventListener("click", advanceHandler);
+    }
+
+    /**
+     * =========================================================================
+     * PROGRESSIVE CONTEXTUAL HINT SYSTEM
+     * =========================================================================
+     */
+    function getContextualHint() {
+      if (state.level === 1) {
+        if (!state.l1_coatSearched) return "Check the heavy coat hanging on the rack by the wall. Something metallic glints in its pocket.";
+        if (!state.l1_cabinetUnlocked) return "Use the tarnished brass key from the coat pocket on the locked wooden cabinet.";
+        if (!state.l1_mirrorCleaned) return "The dusty mirror hides etched markings beneath layers of grime. Wipe it with the damp cloth.";
+        if (!state.l1_paintingCornerPried) return "Look closely at the strange painting of the stag, crow, and moon—its bottom corner is loose.";
+        if (!state.l1_gearInserted) return "The grandfather clock is missing an internal wooden gear, and its hands need the time shown on the torn scrap (03:45).";
+        if (!state.l1_passageUnlocked) return "Set the clock hands to 03:45 with the gear installed, then enter the mirrored numerals from the glass: 8 - 2 - 5.";
+        return "Step through the concealed passage behind the grandfather clock.";
+      }
+      if (state.level === 2) {
+        if (!state.l2_booksSolved) return "Examine the strange photographs pinned to the board. They reveal the exact sequence of symbols for the five books on the shelf.";
+        if (!state.l2_keyAttached) return "The typewriter is missing its 'E' key, which was hidden inside the bookshelf compartment.";
+        if (!state.l2_typewriterSolved) return "Decode the telegram 'H P E H U' by shifting each letter back 3 places (H→E, P→M, E→B, H→E, U→R), then type that word on the typewriter.";
+        if (!state.l2_deskUnlocked) return "Use the heavy iron key ejected by the typewriter to unlock the oak desk drawer.";
+        if (!state.l2_safeUnlocked) return "Dial the three numbers stamped on the punched card (14 - 07 - 22) into the iron safe.";
+        return "Enter the open iron safe passage.";
+      }
+      if (state.level === 3) {
+        if (!state.l3_shardFound) return "A jagged shard of glass lies near the base of the cracked mirror.";
+        if (!state.l3_mirrorRepaired) return "Place the mirror shard back into the broken mirror to reveal the hidden reflection.";
+        if (!state.l3_cylinderInserted) return "Insert the pinned brass cylinder (found in the study safe) into the ornate music box.";
+        if (!state.l3_phoneSolved) return "Count the pitch heights of the four notes played by the music box (4 - 1 - 3 - 2) and dial them on the rotary telephone.";
+        if (!state.l3_ritualSolved) return "Take the silver matchbox from beneath the telephone and light the four altar candles in the exact sequence reflected in the repaired mirror: Bell → Crow → Heart → Moon.";
+        return "Ascend the stairs behind the parted crimson wall.";
+      }
+      if (state.level === 4) {
+        if (!state.l4_photoBoxSearched) return "Search the box of old photographs on the attic floorboards—it holds memories from every room and a heavy iron crank.";
+        if (!state.l4_lensAttached) return "Attach the cobalt Star Lens (from the Red Room) to the brass telescope pointed at the round attic window.";
+        if (!state.l4_trunkOpened) return "Use the iron crank handle to force open the locked sea trunk.";
+        if (!state.l4_mechanismSolved) return "Attach the gilded hand to the central astrolabe, then set all 4 dials using clues from each level: Time (03:45), Book Tag (IV), Second Melody Note (CROW), and North Constellation from the telescope (XII).";
+        return "Open the final attic door.";
+      }
+      return "Click the wax-sealed envelope resting beside the candle on the desk.";
+    }
+
+    /**
+     * =========================================================================
+     * ROOM RENDERING DISPATCHER
+     * =========================================================================
+     */
+    function renderRoom() {
+      const svg = document.getElementById("room-svg");
+      const badge = document.getElementById("hud-room-title");
+
+      if (state.level === 1) {
+        badge.textContent = "I. THE ENTRANCE HALL";
+        renderLevel1(svg);
+      } else if (state.level === 2) {
+        badge.textContent = "II. THE STUDY";
+        renderLevel2(svg);
+      } else if (state.level === 3) {
+        badge.textContent = "III. THE RED ROOM";
+        renderLevel3(svg);
+      } else if (state.level === 4) {
+        badge.textContent = "IV. THE ATTIC";
+        renderLevel4(svg);
+      } else {
+        badge.textContent = "V. THE QUIET ROOM";
+        renderFinalRoom(svg);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LEVEL 1 — THE ENTRANCE HALL
+     * =========================================================================
+     */
+    function renderLevel1(svg) {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="l1Wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#191612"/>
+            <stop offset="65%" stop-color="#252119"/>
+            <stop offset="100%" stop-color="#14110e"/>
+          </linearGradient>
+          <linearGradient id="l1Floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c140f"/>
+            <stop offset="100%" stop-color="#0d0907"/>
+          </linearGradient>
+          <radialGradient id="candleGlow1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#b5892e" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#b5892e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Background Wall & Wainscoting -->
+        <rect width="1280" height="540" fill="url(#l1Wall)"/>
+        <!-- Subtle vertical vintage wallpaper stripes -->
+        <g opacity="0.14" stroke="#3a3f2f" stroke-width="14">
+          <line x1="80" y1="0" x2="80" y2="540"/><line x1="200" y1="0" x2="200" y2="540"/>
+          <line x1="320" y1="0" x2="320" y2="540"/><line x1="440" y1="0" x2="440" y2="540"/>
+          <line x1="840" y1="0" x2="840" y2="540"/><line x1="960" y1="0" x2="960" y2="540"/>
+          <line x1="1080" y1="0" x2="1080" y2="540"/><line x1="1200" y1="0" x2="1200" y2="540"/>
+        </g>
+        <!-- Wooden Wainscoting -->
+        <rect y="395" width="1280" height="145" fill="#1b140f" stroke="#2f241c" stroke-width="2"/>
+        <!-- Floorboards -->
+        <rect y="540" width="1280" height="180" fill="url(#l1Floor)"/>
+        <g stroke="#090705" stroke-width="2">
+          <line x1="0" y1="575" x2="1280" y2="575"/><line x1="0" y1="615" x2="1280" y2="615"/>
+          <line x1="0" y1="665" x2="1280" y2="665"/>
+        </g>
+
+        <!-- Concealed Passage Door (Behind/Beside Grandfather Clock) -->
+        <g id="hs-l1-passage" class="hotspot">
+          <rect x="655" y="175" width="135" height="365" fill="${state.l1_passageUnlocked ? '#070605' : '#211913'}" stroke="#3e3025" stroke-width="3"/>
+          ${state.l1_passageUnlocked
+            ? `<path d="M665 185L780 185L780 535L665 535Z" fill="#050404"/>
+               <path d="M675 535L700 470H760L780 535Z" fill="#171310"/>
+               <text x="722" y="340" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="14" letter-spacing="2">ENTER</text>`
+            : `<rect x="670" y="195" width="105" height="140" fill="none" stroke="#30251c" stroke-width="2"/>
+               <rect x="670" y="355" width="105" height="160" fill="none" stroke="#30251c" stroke-width="2"/>
+               <circle cx="768" cy="365" r="5" fill="#594637"/>`
+          }
+        </g>
+
+        <!-- 1. COAT RACK (Far Left) -->
+        <g id="hs-l1-coatrack" class="hotspot">
+          <rect x="125" y="150" width="12" height="410" fill="#2a1f17" stroke="#120d0a" stroke-width="2"/>
+          <path d="M95 560L131 540L167 560Z" fill="#241a13"/>
+          <path d="M131 185L98 168M131 195L164 175" stroke="#b5892e" stroke-width="3" stroke-linecap="round"/>
+          <!-- Heavy Dark Wool Coat -->
+          <path d="M104 174C92 220 86 330 92 435L148 438C154 335 145 225 128 176Z" fill="#232920" stroke="#11140f" stroke-width="2.5"/>
+          <path d="M114 285H136V315H114Z" fill="#1b2018" stroke="#3a4535" stroke-width="1.5"/>
+          ${!state.l1_coatSearched ? `<circle cx="129" cy="288" r="3" fill="#b5892e"/>` : ``}
+        </g>
+
+        <!-- 2. PORTRAIT OF UNKNOWN MAN (Top Left-Center) -->
+        <g id="hs-l1-portrait" class="hotspot">
+          <rect x="220" y="115" width="145" height="190" fill="#17120e" stroke="#6b5233" stroke-width="7"/>
+          <rect x="230" y="125" width="125" height="170" fill="#29241e"/>
+          <!-- Uncanny silhouette & pale face -->
+          <path d="M250 295C255 245 270 232 292 232C315 232 330 245 335 295Z" fill="#12100e"/>
+          <ellipse cx="292" cy="192" rx="22" ry="28" fill="#cfc2a9"/>
+          <circle cx="284" cy="188" r="2.5" fill="#120e0b"/>
+          <circle cx="301" cy="188" r="2.5" fill="#120e0b"/>
+          <path d="M285 206Q292 203 300 206" stroke="#120e0b" stroke-width="1.8" fill="none"/>
+          <text x="292" y="284" text-anchor="middle" fill="#8f7d64" font-family="serif" font-size="11">1894</text>
+        </g>
+
+        <!-- 3. LOCKED CABINET (Bottom Left-Center) -->
+        <g id="hs-l1-cabinet" class="hotspot">
+          <rect x="210" y="370" width="165" height="180" fill="#291e16" stroke="#120d0a" stroke-width="2.5"/>
+          <rect x="202" y="362" width="181" height="12" fill="#36271d"/>
+          <!-- Cabinet Doors -->
+          <rect x="222" y="384" width="68" height="150" fill="${state.l1_cabinetUnlocked ? '#120d0a' : '#221812'}" stroke="#423225" stroke-width="1.5"/>
+          <rect x="295" y="384" width="68" height="150" fill="${state.l1_cabinetUnlocked ? '#120d0a' : '#221812'}" stroke="#423225" stroke-width="1.5"/>
+          ${state.l1_cabinetUnlocked
+            ? `<text x="292" y="462" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="11">${state.l1_cabinetLooted ? 'EMPTY' : 'OPEN'}</text>`
+            : `<circle cx="284" cy="458" r="4" fill="#b5892e"/><circle cx="301" cy="458" r="4" fill="#b5892e"/>`
+          }
+          <!-- Flickering Candle on Cabinet -->
+          <circle cx="245" cy="336" r="42" fill="url(#candleGlow1)"/>
+          <rect x="241" y="336" width="8" height="26" fill="#dfd3b9"/>
+          <path class="anim-candle" d="M245 320C249 327 249 333 245 336C241 333 241 327 245 320Z" fill="#e6a938"/>
+        </g>
+
+        <!-- 4. ANTIQUE GRANDFATHER CLOCK (Center) -->
+        <g id="hs-l1-clock" class="hotspot">
+          <!-- Clock Body -->
+          <path d="M465 130C465 92 595 92 595 130V555H465V130Z" fill="#261b13" stroke="#110c08" stroke-width="3"/>
+          <rect x="478" y="145" width="104" height="104" rx="52" fill="#dfd3b9" stroke="#5e462c" stroke-width="4"/>
+          <!-- Clock Numerals -->
+          <text x="530" y="162" text-anchor="middle" font-family="serif" font-size="11" fill="#1c1612">XII</text>
+          <text x="572" y="201" text-anchor="middle" font-family="serif" font-size="11" fill="#1c1612">III</text>
+          <text x="530" y="241" text-anchor="middle" font-family="serif" font-size="11" fill="#1c1612">VI</text>
+          <text x="488" y="201" text-anchor="middle" font-family="serif" font-size="11" fill="#1c1612">IX</text>
+          <!-- Dynamic Hands -->
+          <line x1="530" y1="197" x2="${530 + 22 * Math.sin((state.l1_clockHour % 12) * Math.PI / 6)}" y2="${197 - 22 * Math.cos((state.l1_clockHour % 12) * Math.PI / 6)}" stroke="#1c1612" stroke-width="3" stroke-linecap="round"/>
+          <line x1="530" y1="197" x2="${530 + 33 * Math.sin((state.l1_clockMin / 60) * 2 * Math.PI)}" y2="${197 - 33 * Math.cos((state.l1_clockMin / 60) * 2 * Math.PI)}" stroke="#4a151b" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="530" cy="197" r="3.5" fill="#b5892e"/>
+          <!-- Pendulum Window -->
+          <rect x="486" y="272" width="88" height="240" fill="#120d0a" stroke="#473628" stroke-width="2"/>
+          <g class="anim-pendulum">
+            <line x1="530" y1="276" x2="530" y2="455" stroke="#b5892e" stroke-width="2.5"/>
+            <circle cx="530" cy="462" r="18" fill="#b5892e" stroke="#dfd3b9" stroke-width="1.5"/>
+          </g>
+        </g>
+
+        <!-- 5. DUSTY MIRROR (Right-Center) -->
+        <g id="hs-l1-mirror" class="hotspot">
+          <ellipse cx="905" cy="255" rx="68" ry="118" fill="#3a2c20" stroke="#6e5436" stroke-width="6"/>
+          <ellipse cx="905" cy="255" rx="58" ry="106" fill="${state.l1_mirrorCleaned ? '#495759' : '#2d302c'}"/>
+          ${state.l1_mirrorCleaned
+            ? `<text x="905" y="245" text-anchor="middle" font-family="Cinzel" font-size="18" fill="#dfd3b9" letter-spacing="3">VIII-II-V</text>
+               <path d="M897 272A12 12 0 1 0 913 288A9 9 0 1 1 897 272Z" fill="#b5892e"/>`
+            : `<path d="M862 210Q905 235 945 205M858 265Q905 290 950 260M870 315Q905 330 938 310" stroke="#52544c" stroke-width="8" stroke-linecap="round" opacity="0.7"/>`
+          }
+        </g>
+
+        <!-- 6. STRANGE PAINTING (Far Right) -->
+        <g id="hs-l1-painting" class="hotspot">
+          <rect x="1030" y="140" width="185" height="235" fill="#1b1510" stroke="#6b5233" stroke-width="7"/>
+          <rect x="1040" y="150" width="165" height="215" fill="#2d3528"/>
+          <!-- Surreal Stag, Crow & Crescent Motif -->
+          <circle cx="1122" cy="195" r="22" fill="#b5892e" opacity="0.85"/>
+          <path d="M1085 335L1105 265L1140 265L1160 335Z" fill="#14110e"/>
+          <circle cx="1122" cy="248" r="14" fill="#14110e"/>
+          <!-- Antlers -->
+          <path d="M1115 236L1102 212M1108 223L1096 220M1129 236L1142 212M1136 223L1148 220" stroke="#dfd3b9" stroke-width="2"/>
+          <!-- Loose Corner Clue -->
+          ${state.l1_paintingCornerPried
+            ? `<polygon points="1155,365 1205,365 1205,315" fill="#dfd3b9"/>
+               <text x="1188" y="355" text-anchor="middle" font-family="serif" font-size="11" fill="#4a151b">8-2-5</text>`
+            : `<polygon points="1185,365 1205,365 1205,345" fill="#4a151b"/>`
+          }
+        </g>
+      `;
+
+      // Bind Level 1 Hotspots
+      document.getElementById("hs-l1-coatrack").onclick = () => {
+        openModal("THE COAT RACK", (body) => {
+          if (!state.l1_coatSearched) {
+            body.innerHTML = `<p class="modal-desc">A heavy, damp wool coat hangs motionless. Something cold and metallic weighs down the right pocket.</p>
+              <button class="puzzle-btn primary" id="btn-search-coat">SEARCH POCKET</button>`;
+            document.getElementById("btn-search-coat").onclick = () => {
+              state.l1_coatSearched = true;
+              addItem("brass_key");
+              addItem("torn_scrap");
+              saveState();
+              showNarrative("You found a Tarnished Brass Key and a Torn Clock Scrap (03:45).");
+              closeModal();
+            };
+          } else {
+            body.innerHTML = `<p class="modal-desc">The coat pockets are empty now. Only the faint scent of cedar and rain remains.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l1-portrait").onclick = () => {
+        openModal("PORTRAIT OF AN UNKNOWN MAN", (body) => {
+          body.innerHTML = `
+            <svg width="160" height="190" viewBox="0 0 145 190">
+              <rect width="145" height="190" fill="#29241e" stroke="#6b5233" stroke-width="6"/>
+              <path d="M30 185C35 135 50 122 72 122C95 122 110 135 115 185Z" fill="#12100e"/>
+              <ellipse cx="72" cy="82" rx="22" ry="28" fill="#cfc2a9"/>
+              <circle cx="64" cy="78" r="2.5" fill="#4a151b"/>
+              <circle cx="81" cy="78" r="2.5" fill="#4a151b"/>
+            </svg>
+            <p class="modal-desc">His painted eyes seem to follow your movements. Scratched into the brass nameplate below: <em>"Truth hides in reflection, never face-to-face."</em></p>`;
+        });
+      };
+
+      document.getElementById("hs-l1-cabinet").onclick = () => {
+        openModal("LOCKED OAK CABINET", (body) => {
+          if (!state.l1_cabinetUnlocked) {
+            body.innerHTML = `<p class="modal-desc">A sturdy oak cabinet sealed with a tarnished brass keyhole.</p>`;
+            if (state.selectedItem === "brass_key") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "USE BRASS KEY";
+              btn.onclick = () => {
+                state.l1_cabinetUnlocked = true;
+                removeItem("brass_key");
+                sound.playSfx("unlock");
+                showNarrative("The brass key turns with a dry click. The cabinet doors swing open.");
+                closeModal();
+              };
+              body.appendChild(btn);
+            } else {
+              body.innerHTML += `<p class="modal-desc" style="color:var(--mustard);">Requires a small key.</p>`;
+            }
+          } else if (!state.l1_cabinetLooted) {
+            body.innerHTML = `<p class="modal-desc">Inside the dark cabinet rest a folded Damp Cloth and a hand-carved Wooden Gear.</p>
+              <button class="puzzle-btn primary" id="btn-take-cab">COLLECT ITEMS</button>`;
+            document.getElementById("btn-take-cab").onclick = () => {
+              state.l1_cabinetLooted = true;
+              addItem("damp_cloth");
+              addItem("wooden_gear");
+              saveState();
+              showNarrative("Collected Damp Cloth and Wooden Gear.");
+              closeModal();
+            };
+          } else {
+            body.innerHTML = `<p class="modal-desc">The cabinet shelves are bare.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l1-mirror").onclick = () => {
+        openModal("DUSTY OVAL MIRROR", (body) => {
+          if (!state.l1_mirrorCleaned) {
+            body.innerHTML = `<p class="modal-desc">Thick gray grime coats the silvered glass. Faint scratches are visible underneath, too obscured to read.</p>`;
+            if (state.selectedItem === "damp_cloth") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "WIPE GLASS WITH DAMP CLOTH";
+              btn.onclick = () => {
+                state.l1_mirrorCleaned = true;
+                removeItem("damp_cloth");
+                sound.playSfx("chime");
+                showNarrative("Wiping the grime reveals Roman numerals etched into the glass: VIII - II - V (8 - 2 - 5).");
+                closeModal();
+              };
+              body.appendChild(btn);
+            }
+          } else {
+            body.innerHTML = `
+              <div style="padding:18px 28px; background:#364244; border:2px solid #b5892e; border-radius:4px; text-align:center;">
+                <div style="font-family:Cinzel; font-size:1.6rem; letter-spacing:4px; color:#dfd3b9;">VIII — II — V</div>
+                <div style="font-size:0.9rem; color:#b5892e; margin-top:6px;">( 8 — 2 — 5 )</div>
+              </div>
+              <p class="modal-desc">Etched cleanly behind the glass: three numerals beneath a crescent moon.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l1-painting").onclick = () => {
+        openModal("STRANGE PAINTING", (body) => {
+          body.innerHTML = `<p class="modal-desc">A stag with pale antlers stands beneath a golden moon. Notice how the bottom-right corner of the canvas is peeling away from the frame.</p>`;
+          if (!state.l1_paintingCornerPried) {
+            const btn = document.createElement("button");
+            btn.className = "puzzle-btn primary";
+            btn.textContent = "PEEL BACK LOOSE CORNER";
+            btn.onclick = () => {
+              state.l1_paintingCornerPried = true;
+              sound.playSfx("paper");
+              saveState();
+              showNarrative("Behind the canvas corner, three numbers are inked in red: 8 - 2 - 5.");
+              closeModal();
+            };
+            body.appendChild(btn);
+          } else {
+            body.innerHTML += `<p class="modal-desc" style="color:var(--mustard);">Written behind the peeled canvas: <strong>8 - 2 - 5</strong> — matching the mirror's numerals.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l1-clock").onclick = () => {
+        openModal("ANTIQUE GRANDFATHER CLOCK", (body) => {
+          const timeStr = `${String(state.l1_clockHour).padStart(2, "0")}:${String(state.l1_clockMin).padStart(2, "0")}`;
+          const timeCorrect = state.l1_clockHour === 3 && state.l1_clockMin === 45;
+
+          body.innerHTML = `
+            <p class="modal-desc">The brass clock face is frozen. Below the pendulum sits an exposed gear shaft and a 3-digit iron tumbler lock.</p>
+            <div style="font-family:'Special Elite',monospace; font-size:1.5rem; color:var(--mustard);">CLOCK HANDS: ${timeStr}</div>
+            <div class="puzzle-controls">
+              <button class="puzzle-btn" id="btn-clk-hr">+1 HOUR</button>
+              <button class="puzzle-btn" id="btn-clk-min">+15 MIN</button>
+            </div>
+            <div id="gear-status" style="margin-top:6px; font-size:0.95rem; color:${state.l1_gearInserted ? '#9ec48b' : '#c98a5b'};">
+              ${state.l1_gearInserted ? "✓ Wooden Gear installed in escapement." : "✗ Missing a wooden gear in the escapement."}
+            </div>
+          `;
+
+          document.getElementById("btn-clk-hr").onclick = () => {
+            sound.playSfx("click");
+            state.l1_clockHour = (state.l1_clockHour % 12) + 1;
+            saveState();
+            openModal("ANTIQUE GRANDFATHER CLOCK", arguments.callee);
+          };
+
+          document.getElementById("btn-clk-min").onclick = () => {
+            sound.playSfx("click");
+            state.l1_clockMin = (state.l1_clockMin + 15) % 60;
+            saveState();
+            openModal("ANTIQUE GRANDFATHER CLOCK", arguments.callee);
+          };
+
+          if (!state.l1_gearInserted && state.selectedItem === "wooden_gear") {
+            const gBtn = document.createElement("button");
+            gBtn.className = "puzzle-btn primary";
+            gBtn.textContent = "INSERT WOODEN GEAR";
+            gBtn.onclick = () => {
+              state.l1_gearInserted = true;
+              removeItem("wooden_gear");
+              sound.playSfx("chime");
+              openModal("ANTIQUE GRANDFATHER CLOCK", arguments.callee);
+            };
+            body.appendChild(gBtn);
+          }
+
+          if (timeCorrect && state.l1_gearInserted) {
+            const lockDiv = document.createElement("div");
+            lockDiv.style.marginTop = "10px";
+            lockDiv.innerHTML = `<p class="modal-desc" style="color:#9ec48b;">The clock chimes 03:45! A 3-digit combination panel slides open in the base:</p>`;
+            const row = document.createElement("div");
+            row.className = "puzzle-controls";
+            [0, 1, 2].forEach(idx => {
+              const box = document.createElement("div");
+              box.className = "dial-box";
+              box.innerHTML = `<button class="puzzle-btn" data-d="${idx}" data-dir="1">▲</button>
+                <div class="dial-val">${state.l1_clockCode[idx]}</div>
+                <button class="puzzle-btn" data-d="${idx}" data-dir="-1">▼</button>`;
+              row.appendChild(box);
+            });
+            lockDiv.appendChild(row);
+
+            const unlockBtn = document.createElement("button");
+            unlockBtn.className = "puzzle-btn primary";
+            unlockBtn.style.marginTop = "10px";
+            unlockBtn.textContent = "ENGAGE MECHANISM";
+            unlockBtn.onclick = () => {
+              if (state.l1_clockCode[0] === 8 && state.l1_clockCode[1] === 2 && state.l1_clockCode[2] === 5) {
+                state.l1_passageUnlocked = true;
+                sound.playSfx("unlock");
+                saveState();
+                showNarrative("Heavy stone grinds aside—the concealed passage beside the clock is unlocked!");
+                closeModal();
+              } else {
+                sound.playSfx("click");
+                showNarrative("The tumblers jam. Check the mirror's reflection.");
+              }
+            };
+            lockDiv.appendChild(unlockBtn);
+            body.appendChild(lockDiv);
+
+            row.querySelectorAll("button").forEach(b => {
+              b.onclick = () => {
+                sound.playSfx("click");
+                const i = parseInt(b.dataset.d, 10);
+                const dir = parseInt(b.dataset.dir, 10);
+                state.l1_clockCode[i] = (state.l1_clockCode[i] + dir + 10) % 10;
+                saveState();
+                openModal("ANTIQUE GRANDFATHER CLOCK", arguments.callee);
+              };
+            });
+          }
+        });
+      };
+
+      document.getElementById("hs-l1-passage").onclick = () => {
+        if (state.l1_passageUnlocked) {
+          completeLevel(1);
+        } else {
+          showNarrative("A seamless wooden panel—yet cold air drafts through its edges.");
+        }
+      };
+    }
+
+    /**
+     * =========================================================================
+     * LEVEL 2 — THE STUDY
+     * =========================================================================
+     */
+    const BOOK_COLORS = {
+      MOON: "#2d3528",
+      KEY: "#4a151b",
+      RAVEN: "#25201c",
+      EYE: "#6e5120",
+      SKULL: "#3a3630"
+    };
+
+    function renderLevel2(svg) {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="l2Wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14110e"/>
+            <stop offset="100%" stop-color="#221b15"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="550" fill="url(#l2Wall)"/>
+        <rect y="550" width="1280" height="170" fill="#120d0a"/>
+
+        <!-- 1. TALL BOOKSHELF (Left) -->
+        <g id="hs-l2-bookshelf" class="hotspot">
+          <rect x="85" y="110" width="270" height="440" fill="#231912" stroke="#110c08" stroke-width="3"/>
+          <rect x="102" y="130" width="236" height="115" fill="#120d0a"/>
+          <rect x="102" y="265" width="236" height="115" fill="#120d0a"/>
+          <rect x="102" y="400" width="236" height="125" fill="#120d0a"/>
+          <!-- Interactive 5 Books on Middle Shelf -->
+          ${state.l2_booksOrder.map((sym, idx) => `
+            <g transform="translate(${115 + idx * 43}, 272)">
+              <rect width="36" height="106" rx="2" fill="${BOOK_COLORS[sym]}" stroke="#dfd3b9" stroke-width="1"/>
+              <text x="18" y="56" text-anchor="middle" fill="#dfd3b9" font-family="Cinzel" font-size="8.5" transform="rotate(-90 18 56)">${sym}</text>
+            </g>
+          `).join("")}
+          ${state.l2_booksSolved ? `<rect x="145" y="425" width="150" height="75" fill="#090706" stroke="#b5892e" stroke-width="2"/>
+            <text x="220" y="467" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="11">COMPARTMENT OPEN</text>` : ``}
+        </g>
+
+        <!-- 2. STRANGE PHOTOGRAPHS CORKBOARD (Top Center) -->
+        <g id="hs-l2-photos" class="hotspot">
+          <rect x="415" y="115" width="335" height="205" fill="#2b2118" stroke="#5c4632" stroke-width="6"/>
+          <!-- Three Pinned Sepia Photographs -->
+          <rect x="435" y="138" width="88" height="105" fill="#cfc0a3" transform="rotate(-3 479 190)"/>
+          <text x="479" y="185" text-anchor="middle" fill="#1c1612" font-family="Cinzel" font-size="10">I: MOON</text>
+          <text x="479" y="205" text-anchor="middle" fill="#4a151b" font-family="Cinzel" font-size="10">II: KEY</text>
+
+          <rect x="538" y="135" width="88" height="105" fill="#cfc0a3" transform="rotate(2 582 187)"/>
+          <text x="582" y="185" text-anchor="middle" fill="#1c1612" font-family="Cinzel" font-size="10">III: RAVEN</text>
+          <text x="582" y="205" text-anchor="middle" fill="#4a151b" font-family="Cinzel" font-size="10">IV: EYE</text>
+
+          <rect x="640" y="140" width="88" height="105" fill="#cfc0a3" transform="rotate(-2 684 192)"/>
+          <text x="684" y="185" text-anchor="middle" fill="#1c1612" font-family="Cinzel" font-size="10">V: SKULL</text>
+          <text x="684" y="212" text-anchor="middle" fill="#2d3528" font-family="monospace" font-size="9">D → A (-3)</text>
+        </g>
+
+        <!-- 3. HEAVY OAK DESK & TYPEWRITER (Bottom Center) -->
+        <g id="hs-l2-desk" class="hotspot">
+          <rect x="395" y="415" width="420" height="145" fill="#291d14" stroke="#110c08" stroke-width="3"/>
+          <rect x="380" y="402" width="450" height="16" fill="#3a291d"/>
+          <!-- Drawer -->
+          <rect x="425" y="435" width="165" height="95" fill="#211710" stroke="#4f3b2c" stroke-width="2"/>
+          <circle cx="507" cy="482" r="5" fill="${state.l2_deskUnlocked ? '#9ec48b' : '#b5892e'}"/>
+        </g>
+
+        <!-- Typewriter on Desk -->
+        <g id="hs-l2-typewriter" class="hotspot">
+          <rect x="635" y="348" width="120" height="54" rx="6" fill="#1b1a18" stroke="#6e5c49" stroke-width="2"/>
+          <rect x="655" y="318" width="80" height="34" fill="#dfd3b9"/>
+          <text x="695" y="339" text-anchor="middle" font-family="Special Elite" font-size="11" fill="#1c1612">${state.l2_typewriterSolved ? 'EMBER' : '____'}</text>
+        </g>
+
+        <!-- 4. LOCKED IRON SAFE & CONCEALED PASSAGE (Right) -->
+        <g id="hs-l2-safe" class="hotspot">
+          <rect x="895" y="235" width="245" height="315" rx="4" fill="#222524" stroke="#111212" stroke-width="4"/>
+          <rect x="915" y="255" width="205" height="275" fill="${state.l2_safeUnlocked ? '#070605' : '#191c1b'}" stroke="#484f4d" stroke-width="2"/>
+          ${state.l2_safeUnlocked
+            ? `<text x="1017" y="395" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="14" letter-spacing="2">ENTER PASSAGE</text>`
+            : `<circle cx="1017" cy="385" r="34" fill="#2d3230" stroke="#b5892e" stroke-width="3"/>
+               <circle cx="1017" cy="385" r="10" fill="#121413"/>
+               <rect x="1085" y="355" width="12" height="60" rx="3" fill="#b5892e"/>`
+          }
+        </g>
+      `;
+
+      document.getElementById("hs-l2-photos").onclick = () => {
+        openModal("STRANGE PHOTOGRAPHS", (body) => {
+          body.innerHTML = `
+            <p class="modal-desc">Three monochrome photographs pinned with brass tacks. Handwritten notes on their borders read:</p>
+            <div style="background:#cfc0a3; color:#1c1612; padding:14px 18px; border-radius:3px; font-family:'Cinzel',serif; text-align:center; line-height:1.7;">
+              <div><strong>SHELF ORDER:</strong> I. MOON → II. KEY → III. RAVEN → IV. EYE → V. SKULL</div>
+              <div style="font-family:monospace; color:#4a151b; margin-top:6px;">CIPHER RULE: Shift each letter BACK by 3 (D → A, E → B)</div>
+            </div>`;
+        });
+      };
+
+      document.getElementById("hs-l2-bookshelf").onclick = () => {
+        openModal("THE STUDY BOOKSHELF", (body) => {
+          const target = ["MOON", "KEY", "RAVEN", "EYE", "SKULL"];
+          const isMatch = state.l2_booksOrder.every((v, i) => v === target[i]);
+
+          if (isMatch && !state.l2_booksSolved) {
+            state.l2_booksSolved = true;
+            addItem("typewriter_key");
+            addItem("cipher_telegram");
+            sound.playSfx("unlock");
+            showNarrative("A secret panel clicks open! You found Typewriter Key 'E' and a Coded Telegram.");
+          }
+
+          body.innerHTML = `<p class="modal-desc">Click any two adjacent volumes to swap their positions on the shelf.</p>`;
+          const row = document.createElement("div");
+          row.className = "puzzle-controls";
+          state.l2_booksOrder.forEach((sym, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "puzzle-btn";
+            btn.style.background = BOOK_COLORS[sym];
+            btn.style.minWidth = "82px";
+            btn.textContent = `${idx + 1}. ${sym}`;
+            btn.onclick = () => {
+              if (state.l2_booksSolved) return;
+              sound.playSfx("click");
+              const nextIdx = (idx + 1) % state.l2_booksOrder.length;
+              const temp = state.l2_booksOrder[idx];
+              state.l2_booksOrder[idx] = state.l2_booksOrder[nextIdx];
+              state.l2_booksOrder[nextIdx] = temp;
+              saveState();
+              openModal("THE STUDY BOOKSHELF", arguments.callee);
+            };
+            row.appendChild(btn);
+          });
+          body.appendChild(row);
+
+          if (state.l2_booksSolved) {
+            body.innerHTML += `<p class="modal-desc" style="color:#9ec48b;">✓ The volumes are aligned. The hidden compartment has been emptied.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l2-typewriter").onclick = () => {
+        openModal("CAST-IRON TYPEWRITER", (body) => {
+          if (!state.l2_keyAttached) {
+            body.innerHTML = `<p class="modal-desc">A heavy mechanical typewriter. The key bar for the letter <strong>'E'</strong> is snapped off and missing.</p>`;
+            if (state.selectedItem === "typewriter_key") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "ATTACH KEY 'E'";
+              btn.onclick = () => {
+                state.l2_keyAttached = true;
+                removeItem("typewriter_key");
+                sound.playSfx("chime");
+                openModal("CAST-IRON TYPEWRITER", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+            return;
+          }
+
+          if (state.l2_typewriterSolved) {
+            body.innerHTML = `<p class="modal-desc" style="color:#9ec48b;">The carriage rests beside the typed word <strong>EMBER</strong>. Its hidden tray is empty.</p>`;
+            return;
+          }
+
+          body.innerHTML = `
+            <p class="modal-desc">Type the 5-letter decoded password from the telegram (<strong>H P E H U</strong> shifted back 3 letters):</p>
+            <div style="font-family:'Special Elite',monospace; font-size:1.6rem; letter-spacing:6px; color:var(--mustard); background:#110d0a; padding:8px 18px; border:1px solid #4a3b30;">
+              ${state.l2_typewriterTyped.padEnd(5, "_")}
+            </div>
+          `;
+          const letters = ["E", "M", "B", "R", "A", "H", "P", "U", "S", "O"];
+          const grid = document.createElement("div");
+          grid.className = "puzzle-controls";
+          letters.forEach(ch => {
+            const k = document.createElement("button");
+            k.className = "puzzle-btn";
+            k.textContent = ch;
+            k.onclick = () => {
+              sound.playSfx("click");
+              if (state.l2_typewriterTyped.length < 5) {
+                state.l2_typewriterTyped += ch;
+              }
+              if (state.l2_typewriterTyped === "EMBER") {
+                state.l2_typewriterSolved = true;
+                addItem("safe_key");
+                addItem("punched_card");
+                sound.playSfx("unlock");
+                showNarrative("DING! The carriage ejects an Iron Key (tagged IV) and a Punched Safe Card.");
+                closeModal();
+                return;
+              }
+              openModal("CAST-IRON TYPEWRITER", arguments.callee);
+            };
+            grid.appendChild(k);
+          });
+
+          const clr = document.createElement("button");
+          clr.className = "puzzle-btn";
+          clr.textContent = "CLEAR";
+          clr.onclick = () => {
+            state.l2_typewriterTyped = "";
+            openModal("CAST-IRON TYPEWRITER", arguments.callee);
+          };
+          grid.appendChild(clr);
+          body.appendChild(grid);
+        });
+      };
+
+      document.getElementById("hs-l2-desk").onclick = () => {
+        openModal("OAK DESK DRAWER", (body) => {
+          if (!state.l2_deskUnlocked) {
+            body.innerHTML = `<p class="modal-desc">The central drawer is locked with a heavy iron warded lock.</p>`;
+            if (state.selectedItem === "safe_key") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "UNLOCK WITH IRON KEY";
+              btn.onclick = () => {
+                state.l2_deskUnlocked = true;
+                sound.playSfx("unlock");
+                saveState();
+                openModal("OAK DESK DRAWER", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+          } else {
+            body.innerHTML = `<p class="modal-desc">Inside the drawer lies a single preserved photograph of a crow perched atop a bell, with the Roman numeral <strong>IV</strong> burned into its corner. Remember this tag.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l2-safe").onclick = () => {
+        if (state.l2_safeUnlocked) {
+          completeLevel(2);
+          return;
+        }
+        openModal("REINFORCED IRON SAFE", (body) => {
+          body.innerHTML = `<p class="modal-desc">A heavy vault door built directly into the study masonry. Set the three combination dials:</p>`;
+          const row = document.createElement("div");
+          row.className = "puzzle-controls";
+          [0, 1, 2].forEach(idx => {
+            const box = document.createElement("div");
+            box.className = "dial-box";
+            box.innerHTML = `<button class="puzzle-btn" data-i="${idx}" data-s="1">+1</button>
+              <button class="puzzle-btn" data-i="${idx}" data-s="5">+5</button>
+              <div class="dial-val">${String(state.l2_safeDial[idx]).padStart(2, "0")}</div>
+              <button class="puzzle-btn" data-i="${idx}" data-s="-1">-1</button>`;
+            row.appendChild(box);
+          });
+          body.appendChild(row);
+
+          row.querySelectorAll("button").forEach(b => {
+            b.onclick = () => {
+              sound.playSfx("click");
+              const i = parseInt(b.dataset.i, 10);
+              const step = parseInt(b.dataset.s, 10);
+              state.l2_safeDial[i] = (state.l2_safeDial[i] + step + 30) % 30;
+              saveState();
+              openModal("REINFORCED IRON SAFE", arguments.callee);
+            };
+          });
+
+          const openBtn = document.createElement("button");
+          openBtn.className = "puzzle-btn primary";
+          openBtn.textContent = "TURN SAFE HANDLE";
+          openBtn.onclick = () => {
+            if (state.l2_safeDial[0] === 14 && state.l2_safeDial[1] === 7 && state.l2_safeDial[2] === 22) {
+              state.l2_safeUnlocked = true;
+              addItem("brass_cylinder");
+              sound.playSfx("unlock");
+              saveState();
+              showNarrative("The vault bolts retract! Inside you find a Brass Music Cylinder and a dark passage beyond.");
+              closeModal();
+            } else {
+              sound.playSfx("click");
+              showNarrative("The bolts hold fast. Check the punched card from the typewriter.");
+            }
+          };
+          body.appendChild(openBtn);
+        });
+      };
+    }
+
+    /**
+     * =========================================================================
+     * LEVEL 3 — THE RED ROOM
+     * =========================================================================
+     */
+    function renderLevel3(svg) {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="l3Crimson" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#380e13"/>
+            <stop offset="55%" stop-color="#4a151b"/>
+            <stop offset="100%" stop-color="#21090c"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="550" fill="url(#l3Crimson)"/>
+        <rect y="550" width="1280" height="170" fill="#14090a"/>
+
+        <!-- Swaying Crimson Curtains -->
+        <g class="anim-curtain" opacity="0.55">
+          <path d="M0 0H125C105 180 135 370 110 550H0Z" fill="#2b0a0e"/>
+          <path d="M1155 0H1280V550H1165C1145 360 1175 180 1155 0Z" fill="#2b0a0e"/>
+        </g>
+
+        <!-- 1. BROKEN MIRROR (Left) -->
+        <g id="hs-l3-mirror" class="hotspot">
+          <rect x="175" y="135" width="165" height="260" fill="#1c1412" stroke="#b5892e" stroke-width="5"/>
+          <rect x="187" y="147" width="141" height="236" fill="#4b5a5c"/>
+          ${state.l3_mirrorRepaired
+            ? `<text x="257" y="195" text-anchor="middle" fill="#dfd3b9" font-family="Cinzel" font-size="13">1. BELL</text>
+               <text x="257" y="235" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="13">2. CROW</text>
+               <text x="257" y="275" text-anchor="middle" fill="#dfd3b9" font-family="Cinzel" font-size="13">3. HEART</text>
+               <text x="257" y="315" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="13">4. MOON</text>`
+            : `<polygon points="225,210 315,245 275,330 205,295" fill="#141110"/>
+               <path d="M187 147L225 210M328 165L315 245M275 330L315 383" stroke="#141110" stroke-width="3"/>`
+          }
+          ${!state.l3_shardFound ? `<polygon points="245,565 280,555 268,582" fill="#9fb0b3" stroke="#dfd3b9" stroke-width="1.5"/>` : ``}
+        </g>
+
+        <!-- 2. ORNATE MUSIC BOX ON TABLE (Left-Center) -->
+        <g id="hs-l3-musicbox" class="hotspot">
+          <rect x="385" y="425" width="165" height="130" fill="#241612" stroke="#110908" stroke-width="2.5"/>
+          <rect x="422" y="382" width="90" height="43" fill="#472a18" stroke="#b5892e" stroke-width="2"/>
+          <path d="M422 382L445 352H512L512 382Z" fill="#2e1a0f" stroke="#b5892e" stroke-width="1.5"/>
+        </g>
+
+        <!-- 3. CANDLESTICK TELEPHONE (Right-Center) -->
+        <g id="hs-l3-phone" class="hotspot">
+          <rect x="745" y="425" width="155" height="130" fill="#241612" stroke="#110908" stroke-width="2.5"/>
+          <!-- Brass Candlestick Phone -->
+          <ellipse cx="822" cy="422" rx="28" ry="8" fill="#b5892e"/>
+          <rect x="816" y="352" width="12" height="70" fill="#b5892e"/>
+          <circle cx="822" cy="390" r="14" fill="#1c1612" stroke="#dfd3b9" stroke-width="2"/>
+          <ellipse cx="822" cy="348" rx="16" ry="10" fill="#1c1612" stroke="#b5892e" stroke-width="2"/>
+        </g>
+
+        <!-- 4. RITUAL ALTAR & PARTING WALL (Center-Right) -->
+        <g id="hs-l3-ritual" class="hotspot">
+          <rect x="575" y="155" width="145" height="395" fill="${state.l3_ritualSolved ? '#070605' : '#330d12'}" stroke="#b5892e" stroke-width="2"/>
+          ${state.l3_ritualSolved
+            ? `<text x="647" y="330" text-anchor="middle" fill="#b5892e" font-family="Cinzel" font-size="14" letter-spacing="2">ASCEND</text>`
+            : `<!-- 4 Ritual Candles (BELL, CROW, HEART, MOON) -->
+               ${["BELL", "CROW", "HEART", "MOON"].map((sym, i) => {
+                 const lit = state.l3_candlesLit.includes(sym);
+                 const cx = 596 + i * 34;
+                 return `
+                   <rect x="${cx - 5}" y="395" width="10" height="35" fill="#dfd3b9"/>
+                   ${lit ? `<path class="anim-candle" d="M${cx} 376C${cx+5} 384 ${cx+5} 391 ${cx} 395C${cx-5} 391 ${cx-5} 384 ${cx} 376Z" fill="#e6a938"/>` : ``}
+                   <text x="${cx}" y="445" text-anchor="middle" fill="#dfd3b9" font-family="Cinzel" font-size="7.5">${sym}</text>
+                 `;
+               }).join("")}`
+          }
+        </g>
+      `;
+
+      document.getElementById("hs-l3-mirror").onclick = () => {
+        openModal("CRACKED SILVER MIRROR", (body) => {
+          if (!state.l3_shardFound) {
+            body.innerHTML = `<p class="modal-desc">A jagged piece of the mirror is missing from its center, lying on the floorboards just below the frame.</p>
+              <button class="puzzle-btn primary" id="btn-pick-shard">PICK UP MIRROR SHARD</button>`;
+            document.getElementById("btn-pick-shard").onclick = () => {
+              state.l3_shardFound = true;
+              addItem("mirror_shard");
+              saveState();
+              openModal("CRACKED SILVER MIRROR", arguments.callee);
+            };
+          } else if (!state.l3_mirrorRepaired) {
+            body.innerHTML = `<p class="modal-desc">The central void of the mirror awaits its missing glass fragment.</p>`;
+            if (state.selectedItem === "mirror_shard") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "FIT MIRROR SHARD INTO FRAME";
+              btn.onclick = () => {
+                state.l3_mirrorRepaired = true;
+                removeItem("mirror_shard");
+                sound.playSfx("chime");
+                showNarrative("The reflection shimmers—spectral words appear in the glass: 1. BELL, 2. CROW, 3. HEART, 4. MOON.");
+                openModal("CRACKED SILVER MIRROR", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+          } else {
+            body.innerHTML = `
+              <div style="background:#384749; border:2px solid #b5892e; padding:16px 26px; border-radius:4px; font-family:Cinzel; text-align:center; line-height:1.8;">
+                <div>I. BELL</div>
+                <div style="color:#b5892e;">II. CROW</div>
+                <div>III. HEART</div>
+                <div style="color:#b5892e;">IV. MOON</div>
+              </div>
+              <p class="modal-desc">Only the reflection reveals the order in which the altar flames must burn.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l3-musicbox").onclick = () => {
+        openModal("ORNATE MUSIC BOX", (body) => {
+          if (!state.l3_cylinderInserted) {
+            body.innerHTML = `<p class="modal-desc">The velvet-lined movement is empty—its brass pinned cylinder has been removed.</p>`;
+            if (state.selectedItem === "brass_cylinder") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "INSERT BRASS CYLINDER";
+              btn.onclick = () => {
+                state.l3_cylinderInserted = true;
+                removeItem("brass_cylinder");
+                sound.playSfx("unlock");
+                openModal("ORNATE MUSIC BOX", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+            return;
+          }
+
+          body.innerHTML = `
+            <p class="modal-desc">The brass cylinder turns, plucking a haunting 4-note sequence on the steel comb:</p>
+            <div style="display:flex; gap:14px; align-items:flex-end; height:90px; padding:12px 24px; background:#140f0c; border:1px solid #4a3b30;">
+              <div style="text-align:center;"><div style="width:24px; height:64px; background:#b5892e;"></div><span style="font-family:monospace;">4</span></div>
+              <div style="text-align:center;"><div style="width:24px; height:18px; background:#b5892e;"></div><span style="font-family:monospace;">1</span></div>
+              <div style="text-align:center;"><div style="width:24px; height:48px; background:#b5892e;"></div><span style="font-family:monospace;">3</span></div>
+              <div style="text-align:center;"><div style="width:24px; height:32px; background:#b5892e;"></div><span style="font-family:monospace;">2</span></div>
+            </div>
+            <button class="puzzle-btn primary" id="btn-play-melody">LISTEN TO MELODY (4 - 1 - 3 - 2)</button>
+          `;
+          // Play tones immediately & on button click
+          sound.playMelodyNotes([523.25, 261.63, 440.0, 329.63]);
+          document.getElementById("btn-play-melody").onclick = () => {
+            sound.playMelodyNotes([523.25, 261.63, 440.0, 329.63]);
+          };
+        });
+      };
+
+      document.getElementById("hs-l3-phone").onclick = () => {
+        openModal("CANDLESTICK ROTARY TELEPHONE", (body) => {
+          if (state.l3_phoneSolved) {
+            body.innerHTML = `<p class="modal-desc" style="color:#9ec48b;">A whisper echoes from the receiver: <em>"Light the altar as the mirror commands."</em> The base compartment is open.</p>`;
+            return;
+          }
+          body.innerHTML = `
+            <p class="modal-desc">Dial the 4-digit cadence from the music box melody:</p>
+            <div style="font-family:'Special Elite',monospace; font-size:1.6rem; letter-spacing:8px; color:var(--mustard); background:#110d0a; padding:8px 18px; border:1px solid #4a3b30;">
+              ${state.l3_phoneInput.padEnd(4, "•")}
+            </div>
+          `;
+          const pad = document.createElement("div");
+          pad.className = "puzzle-controls";
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach(num => {
+            const b = document.createElement("button");
+            b.className = "puzzle-btn";
+            b.textContent = num;
+            b.onclick = () => {
+              sound.playSfx("click");
+              if (state.l3_phoneInput.length < 4) state.l3_phoneInput += num;
+              if (state.l3_phoneInput === "4132") {
+                state.l3_phoneSolved = true;
+                addItem("silver_matchbox");
+                sound.playSfx("unlock");
+                showNarrative("A secret drawer beneath the telephone springs open, revealing a Silver Matchbox!");
+                closeModal();
+                return;
+              }
+              openModal("CANDLESTICK ROTARY TELEPHONE", arguments.callee);
+            };
+            pad.appendChild(b);
+          });
+          const rst = document.createElement("button");
+          rst.className = "puzzle-btn";
+          rst.textContent = "HANG UP";
+          rst.onclick = () => {
+            state.l3_phoneInput = "";
+            openModal("CANDLESTICK ROTARY TELEPHONE", arguments.callee);
+          };
+          pad.appendChild(rst);
+          body.appendChild(pad);
+        });
+      };
+
+      document.getElementById("hs-l3-ritual").onclick = () => {
+        if (state.l3_ritualSolved) {
+          completeLevel(3);
+          return;
+        }
+        openModal("CRIMSON ALTAR WALL", (body) => {
+          body.innerHTML = `<p class="modal-desc">Four unlit tallow candles stand before the crimson wall, each marked with an emblem. Select the Silver Matchbox and light them in the exact order shown in the mirror.</p>`;
+          const syms = ["HEART", "BELL", "MOON", "CROW"];
+          const row = document.createElement("div");
+          row.className = "puzzle-controls";
+          syms.forEach(sym => {
+            const lit = state.l3_candlesLit.includes(sym);
+            const b = document.createElement("button");
+            b.className = "puzzle-btn" + (lit ? " primary" : "");
+            b.textContent = `${lit ? "🔥 " : ""}${sym}`;
+            b.onclick = () => {
+              if (state.selectedItem !== "silver_matchbox") {
+                showNarrative("You need a lit match to ignite the wicks.");
+                return;
+              }
+              if (lit) return;
+              sound.playSfx("chime");
+              state.l3_candlesLit.push(sym);
+              const expected = ["BELL", "CROW", "HEART", "MOON"];
+              const idx = state.l3_candlesLit.length - 1;
+              if (state.l3_candlesLit[idx] !== expected[idx]) {
+                state.l3_candlesLit = [];
+                showNarrative("A cold draft snuffs out all four flames—the order was wrong.");
+              } else if (state.l3_candlesLit.length === 4) {
+                state.l3_ritualSolved = true;
+                addItem("star_lens");
+                sound.playSfx("unlock");
+                showNarrative("The crimson wall parts to reveal stairs to the Attic, leaving behind a cobalt Star Lens!");
+                closeModal();
+                return;
+              }
+              saveState();
+              openModal("CRIMSON ALTAR WALL", arguments.callee);
+            };
+            row.appendChild(b);
+          });
+          body.appendChild(row);
+        });
+      };
+    }
+
+    /**
+     * =========================================================================
+     * LEVEL 4 — THE ATTIC (CONNECTS ALL FOUR LEVELS)
+     * =========================================================================
+     */
+    function renderLevel4(svg) {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="l4Roof" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e0c0a"/>
+            <stop offset="100%" stop-color="#1f1914"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="560" fill="url(#l4Roof)"/>
+        <!-- Slanted Attic Timber Rafters -->
+        <g stroke="#2c2118" stroke-width="18">
+          <line x1="0" y1="220" x2="340" y2="0"/>
+          <line x1="1280" y1="220" x2="940" y2="0"/>
+          <line x1="280" y1="0" x2="280" y2="560"/>
+          <line x1="1000" y1="0" x2="1000" y2="560"/>
+        </g>
+        <rect y="560" width="1280" height="160" fill="#140f0c"/>
+
+        <!-- Round Attic Window & Brass Telescope (Left) -->
+        <g id="hs-l4-telescope" class="hotspot">
+          <circle cx="215" cy="215" r="78" fill="#101824" stroke="#4a3b30" stroke-width="8"/>
+          <line x1="215" y1="137" x2="215" y2="293" stroke="#3a2d24" stroke-width="4"/>
+          <line x1="137" y1="215" x2="293" y2="215" stroke="#3a2d24" stroke-width="4"/>
+          <!-- Brass Telescope on Tripod -->
+          <line x1="245" y1="365" x2="210" y2="555" stroke="#3a2a1d" stroke-width="6"/>
+          <line x1="245" y1="365" x2="285" y2="555" stroke="#3a2a1d" stroke-width="6"/>
+          <path d="M195 315L295 385L285 398L185 328Z" fill="#b5892e" stroke="#dfd3b9" stroke-width="1.5"/>
+        </g>
+
+        <!-- Old Photographs Box (Bottom Left-Center) -->
+        <g id="hs-l4-photobox" class="hotspot">
+          <rect x="345" y="465" width="125" height="85" fill="#2e2218" stroke="#120d0a" stroke-width="2.5"/>
+          <rect x="338" y="455" width="139" height="14" fill="#3d2d20"/>
+          <text x="407" y="512" text-anchor="middle" fill="#b6a687" font-family="Cinzel" font-size="10">MEMORIES</text>
+        </g>
+
+        <!-- Enormous Central Astrolabe / Memory Mechanism (Center) -->
+        <g id="hs-l4-mechanism" class="hotspot">
+          <circle cx="640" cy="315" r="155" fill="#18130f" stroke="#b5892e" stroke-width="5"/>
+          <circle cx="640" cy="315" r="122" fill="none" stroke="#594637" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="640" cy="315" r="85" fill="#221a14" stroke="#b5892e" stroke-width="2"/>
+          <!-- 4 Cardinal Medallions -->
+          <circle cx="640" cy="185" r="22" fill="#2d3528" stroke="#dfd3b9" stroke-width="1.5"/>
+          <circle cx="770" cy="315" r="22" fill="#4a151b" stroke="#dfd3b9" stroke-width="1.5"/>
+          <circle cx="640" cy="445" r="22" fill="#23374d" stroke="#dfd3b9" stroke-width="1.5"/>
+          <circle cx="510" cy="315" r="22" fill="#5c4324" stroke="#dfd3b9" stroke-width="1.5"/>
+          ${state.l4_handAttached ? `<path d="M640 315L633 230L640 205L647 230Z" fill="#b5892e"/>` : ``}
+          <circle cx="640" cy="315" r="12" fill="#b5892e"/>
+        </g>
+
+        <!-- Locked Sea Trunk (Bottom Right-Center) -->
+        <g id="hs-l4-trunk" class="hotspot">
+          <rect x="820" y="445" width="155" height="105" rx="6" fill="#291b12" stroke="#110c08" stroke-width="3"/>
+          <line x1="820" y1="482" x2="975" y2="482" stroke="#b5892e" stroke-width="3"/>
+          <rect x="888" y="472" width="20" height="22" fill="${state.l4_trunkOpened ? '#9ec48b' : '#b5892e'}"/>
+        </g>
+
+        <!-- Final Attic Door (Far Right) -->
+        <g id="hs-l4-door" class="hotspot">
+          <rect x="1040" y="210" width="145" height="350" fill="${state.l4_mechanismSolved ? '#dfd3b9' : '#231912'}" stroke="#b5892e" stroke-width="4"/>
+          ${state.l4_mechanismSolved
+            ? `<text x="1112" y="385" text-anchor="middle" fill="#1c1612" font-family="Cinzel" font-size="14" letter-spacing="2">STEP INSIDE</text>`
+            : `<circle cx="1062" cy="390" r="6" fill="#b5892e"/>`
+          }
+        </g>
+      `;
+
+      document.getElementById("hs-l4-photobox").onclick = () => {
+        openModal("BOX OF OLD PHOTOGRAPHS", (body) => {
+          if (!state.l4_photoBoxSearched) {
+            state.l4_photoBoxSearched = true;
+            addItem("crank_handle");
+            saveState();
+            showNarrative("Beneath the faded photographs, you found a heavy Iron Crank Handle.");
+          }
+          body.innerHTML = `
+            <p class="modal-desc">Four faded photographs bound with ribbon summarize the journey through the mansion:</p>
+            <div style="background:#cfc0a3; color:#1c1612; padding:14px; border-radius:3px; font-family:Cinzel; font-size:0.9rem; line-height:1.7;">
+              <div><strong>I. HALL:</strong> The grandfather clock stopped at <strong>03:45</strong>.</div>
+              <div><strong>II. STUDY:</strong> The desk drawer tag bore the numeral <strong>IV</strong>.</div>
+              <div><strong>III. RED ROOM:</strong> The second reflection in the mirror was the <strong>CROW</strong>.</div>
+              <div><strong>IV. ATTIC:</strong> Look through the telescope with the cobalt lens to read the North Star.</div>
+            </div>`;
+        });
+      };
+
+      document.getElementById("hs-l4-telescope").onclick = () => {
+        openModal("BRASS ASTRONOMICAL TELESCOPE", (body) => {
+          if (!state.l4_lensAttached) {
+            body.innerHTML = `<p class="modal-desc">The brass eyepiece is missing its tinted celestial filter lens.</p>`;
+            if (state.selectedItem === "star_lens") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "ATTACH STAR LENS";
+              btn.onclick = () => {
+                state.l4_lensAttached = true;
+                removeItem("star_lens");
+                sound.playSfx("chime");
+                openModal("BRASS ASTRONOMICAL TELESCOPE", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+          } else {
+            body.innerHTML = `
+              <svg width="180" height="180" viewBox="0 0 180 180">
+                <circle cx="90" cy="90" r="82" fill="#142336" stroke="#b5892e" stroke-width="4"/>
+                <text x="90" y="32" text-anchor="middle" fill="#dfd3b9" font-family="Cinzel" font-size="14">N = XII</text>
+                <text x="150" y="95" text-anchor="middle" fill="#8fa3b8" font-family="Cinzel" font-size="12">E = III</text>
+                <text x="90" y="160" text-anchor="middle" fill="#8fa3b8" font-family="Cinzel" font-size="12">S = VI</text>
+                <text x="30" y="95" text-anchor="middle" fill="#8fa3b8" font-family="Cinzel" font-size="12">W = IX</text>
+                <polygon points="90,55 95,82 122,87 95,92 90,119 85,92 58,87 85,82" fill="#b5892e"/>
+              </svg>
+              <p class="modal-desc">Through the cobalt filter, the North Star points directly to the Roman numeral <strong>XII</strong>.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l4-trunk").onclick = () => {
+        openModal("LOCKED SEA TRUNK", (body) => {
+          if (!state.l4_trunkOpened) {
+            body.innerHTML = `<p class="modal-desc">A heavy iron-bound trunk with a square socket on its front latch.</p>`;
+            if (state.selectedItem === "crank_handle") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "USE IRON CRANK HANDLE";
+              btn.onclick = () => {
+                state.l4_trunkOpened = true;
+                removeItem("crank_handle");
+                addItem("final_clock_hand");
+                sound.playSfx("unlock");
+                showNarrative("The crank forces the rusted latch open! Inside rests the Gilded Astrolabe Hand.");
+                openModal("LOCKED SEA TRUNK", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+          } else {
+            body.innerHTML = `<p class="modal-desc">The sea trunk stands open and empty.</p>`;
+          }
+        });
+      };
+
+      document.getElementById("hs-l4-mechanism").onclick = () => {
+        openModal("THE FOUR-ROOM ASTROLABE", (body) => {
+          if (!state.l4_handAttached) {
+            body.innerHTML = `<p class="modal-desc">Four concentric dials surround a central spindle missing its Gilded Indicator Hand.</p>`;
+            if (state.selectedItem === "final_clock_hand") {
+              const btn = document.createElement("button");
+              btn.className = "puzzle-btn primary";
+              btn.textContent = "ATTACH GILDED HAND";
+              btn.onclick = () => {
+                state.l4_handAttached = true;
+                removeItem("final_clock_hand");
+                sound.playSfx("chime");
+                openModal("THE FOUR-ROOM ASTROLABE", arguments.callee);
+              };
+              body.appendChild(btn);
+            }
+            return;
+          }
+
+          if (state.l4_mechanismSolved) {
+            body.innerHTML = `<p class="modal-desc" style="color:#9ec48b;">All four dials are locked in alignment. The final attic door stands open.</p>`;
+            return;
+          }
+
+          const opts = {
+            time: ["12:00", "03:45", "06:15", "09:30"],
+            book: ["I", "II", "IV", "VIII"],
+            melody: ["BELL", "CROW", "HEART", "MOON"],
+            star: ["III", "VI", "IX", "XII"]
+          };
+
+          body.innerHTML = `<p class="modal-desc">Align the four dials using the truths uncovered in each room:</p>`;
+          const grid = document.createElement("div");
+          grid.className = "puzzle-controls";
+
+          [
+            { key: "time", label: "I. HALL TIME" },
+            { key: "book", label: "II. STUDY TAG" },
+            { key: "melody", label: "III. MIRROR #2" },
+            { key: "star", label: "IV. NORTH STAR" }
+          ].forEach(d => {
+            const box = document.createElement("div");
+            box.className = "dial-box";
+            box.style.minWidth = "110px";
+            box.innerHTML = `<span style="font-size:0.65rem; color:var(--cream-dark);">${d.label}</span>
+              <div class="dial-val" style="font-size:1.1rem;">${state.l4_dials[d.key]}</div>
+              <button class="puzzle-btn">ROTATE</button>`;
+            box.querySelector("button").onclick = () => {
+              sound.playSfx("click");
+              const list = opts[d.key];
+              const next = (list.indexOf(state.l4_dials[d.key]) + 1) % list.length;
+              state.l4_dials[d.key] = list[next];
+              saveState();
+              openModal("THE FOUR-ROOM ASTROLABE", arguments.callee);
+            };
+            grid.appendChild(box);
+          });
+          body.appendChild(grid);
+
+          const solveBtn = document.createElement("button");
+          solveBtn.className = "puzzle-btn primary";
+          solveBtn.style.marginTop = "12px";
+          solveBtn.textContent = "ENGAGE ASTROLABE";
+          solveBtn.onclick = () => {
+            if (
+              state.l4_dials.time === "03:45" &&
+              state.l4_dials.book === "IV" &&
+              state.l4_dials.melody === "CROW" &&
+              state.l4_dials.star === "XII"
+            ) {
+              state.l4_mechanismSolved = true;
+              sound.playSfx("unlock");
+              saveState();
+              showNarrative("Warm light spills through the final door—the last lock has yielded!");
+              closeModal();
+            } else {
+              sound.playSfx("click");
+              showNarrative("The astrolabe shudders and stops. Review the four memory photographs.");
+            }
+          };
+          body.appendChild(solveBtn);
+        });
+      };
+
+      document.getElementById("hs-l4-door").onclick = () => {
+        if (state.l4_mechanismSolved) {
+          completeLevel(4);
+        } else {
+          showNarrative("A heavy oak door sealed from within by the central astrolabe.");
+        }
+      };
+    }
+
+    /**
+     * =========================================================================
+     * FINAL ROOM — THE QUIET ROOM & PERSONAL LETTER
+     * =========================================================================
+     */
+    function renderFinalRoom(svg) {
+      svg.innerHTML = `
+        <defs>
+          <radialGradient id="quietGlow" cx="50%" cy="54%" r="48%">
+            <stop offset="0%" stop-color="#b5892e" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="#3b2919" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#0b0908" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="720" fill="#120e0b"/>
+        <rect width="1280" height="720" fill="url(#quietGlow)"/>
+
+        <!-- Minimalist Quiet Wooden Desk -->
+        <rect x="330" y="455" width="620" height="22" fill="#2e2117" stroke="#140e0a" stroke-width="2"/>
+        <rect x="375" y="477" width="32" height="243" fill="#211710"/>
+        <rect x="873" y="477" width="32" height="243" fill="#211710"/>
+
+        <!-- Single Flickering Candle in Brass Holder -->
+        <ellipse cx="485" cy="452" rx="22" ry="6" fill="#b5892e"/>
+        <rect x="479" y="395" width="12" height="56" fill="#dfd3b9"/>
+        <path class="anim-candle" d="M485 372C491 382 491 391 485 395C479 391 479 382 485 372Z" fill="#f0b643"/>
+
+        <!-- Aged Wax-Sealed Envelope on the Desk -->
+        <g id="hs-final-envelope" class="hotspot">
+          <rect x="585" y="418" width="145" height="36" rx="2" fill="#dfd3b9" stroke="#7d6747" stroke-width="2" transform="rotate(-3 657 436)"/>
+          <path d="M585 418L657 440L730 414" fill="none" stroke="#8a7250" stroke-width="1.5"/>
+          <!-- Crimson Wax Seal -->
+          <circle cx="657" cy="436" r="11" fill="#4a151b" stroke="#b5892e" stroke-width="1.2"/>
+        </g>
+      `;
+
+      showNarrative("A quiet room. A single candle burns beside an old wax-sealed envelope.", 5000);
+
+      const revealFinalLetter = () => {
+        // Level five is reachable only after the four room exits and notes.
+        // The envelope itself is the required final-room interaction.
+        if (state.level !== 5) return;
+        if (document.getElementById("letter-modal").classList.contains("open")) return;
+        sound.playSfx("paper");
+        state.final_envelopeOpened = true;
+        saveState();
+
+        document.getElementById("letter-date").textContent = CUSTOM_LETTER_CONFIG.date;
+        document.getElementById("letter-salutation").textContent = CUSTOM_LETTER_CONFIG.salutation;
+        document.getElementById("letter-body").textContent = CUSTOM_LETTER_CONFIG.paragraphs.join("\n\n");
+        document.getElementById("letter-sign").textContent = CUSTOM_LETTER_CONFIG.signature;
+
+        const letterModal = document.getElementById("letter-modal");
+        letterModal.classList.add("open");
+
+        setTimeout(() => {
+          document.getElementById("ending-banner").classList.add("revealed");
+        }, 1800);
+      };
+
+      document.getElementById("hs-final-envelope").addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        revealFinalLetter();
+      }, { once: true });
+
+      // If the player opened the letter before leaving or refreshing, restore
+      // that earned ending. A fresh arrival in the quiet room remains closed.
+      if (state.level === 5 && state.final_envelopeOpened) revealFinalLetter();
+    }
+
+    /**
+     * =========================================================================
+     * GLOBAL UI EVENT WIRING & BOOTSTRAP
+     * =========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      const hasSave = loadState();
+      const btnContinue = document.getElementById("btn-continue-game");
+      if (hasSave && (state.level > 1 || state.inventory.length > 0 || state.l1_coatSearched)) {
+        btnContinue.style.display = "block";
+      }
+
+      const startGame = async (isNew) => {
+        await sound.enableOnInteraction();
+        sound.playSfx("click");
+        if (isNew) resetState();
+        document.getElementById("intro-screen").classList.add("hidden");
+        renderInventory();
+        renderRoom();
+      };
+
+      document.getElementById("btn-new-game").addEventListener("click", () => startGame(true));
+      btnContinue.addEventListener("click", () => startGame(false));
+
+      document.getElementById("btn-intro-audio").addEventListener("click", async () => {
+        await sound.toggle();
+      });
+
+      document.getElementById("btn-audio-toggle").addEventListener("click", async () => {
+        await sound.toggle();
+      });
+
+      document.getElementById("volume-slider").addEventListener("input", (e) => {
+        sound.setVolume(e.target.value);
+      });
+
+      // Inventory Examine / Deselect buttons
+      document.getElementById("btn-inspect-item").addEventListener("click", () => {
+        if (!state.selectedItem || !ITEMS[state.selectedItem]) return;
+        const item = ITEMS[state.selectedItem];
+        openModal(item.name.toUpperCase(), (body) => {
+          body.innerHTML = `<div style="transform:scale(1.8); margin:12px 0;">${item.icon}</div>
+            <p class="modal-desc">${item.desc}</p>`;
+        });
+      });
+
+      document.getElementById("btn-deselect-item").addEventListener("click", () => {
+        sound.playSfx("click");
+        state.selectedItem = null;
+        renderInventory();
+      });
+
+      // Contextual Hint Button
+      let hintTimer = null;
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        sound.playSfx("click");
+        const box = document.getElementById("hint-toast");
+        box.textContent = getContextualHint();
+        box.classList.add("open");
+        if (hintTimer) clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => box.classList.remove("open"), 6500);
+      });
+
+      // Restart Button on Ending Screen (Non-automatic)
+      document.getElementById("btn-restart-game").addEventListener("click", () => {
+        sound.playSfx("click");
+        document.getElementById("ending-banner").classList.remove("revealed");
+        document.getElementById("letter-modal").classList.remove("open");
+        resetState();
+        renderInventory();
+        renderRoom();
+      });
+    });
+  </script>
+</body>
+</html>
